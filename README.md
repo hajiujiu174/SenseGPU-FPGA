@@ -34,7 +34,7 @@ SenseGPU-FPGA/
 - 线框四帧总览（25°/60° 立方体旋转、跨近裁剪面裁剪、开发板模型）：`results/wireframe_montage.png`
 - P1 双交叉三角形互换顺序深度遮挡一致性：`results/p1_intersect_AB.png` 与 `results/p1_intersect_BA.png`
 
-详细 A/B/C 接口定义见 [docs/interface_group_B.md](docs/interface_group_B.md)。
+详细 A/B/C 接口定义见 [docs/interface_group_B.md](docs/interface_group_B.md)、[docs/A部分交接.md](docs/A部分交接.md) 与 [docs/SenseGPU-FPGA_开发方案（无音频版）_V1.1_接口冻结.md](docs/SenseGPU-FPGA_开发方案（无音频版）_V1.1_接口冻结.md)。
 
 ## A 部分：感知、状态、数学与 HUD
 

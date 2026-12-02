@@ -2,6 +2,19 @@
 
 基于 Digilent Nexys A7（Artix-7 XC7A100T）的自主三维图形渲染引擎、双轴倾斜数字孪生（TWIN）与原生三维重力迷宫（GAME）系统。
 
+## C部分步骤1：VGA彩条已上板验收
+
+新增100 MHz/25 MHz时钟与双域复位、640×480 VGA扫描和八色竖彩条。三帧逐像素XSim验证及综合布线通过，用户现场确认彩条稳定显示。详细结果、引脚与复现命令见 [C步骤1验收](docs/C步骤1_VGA彩条验收.md)。本步骤尚未接入游戏、BLE及完整A/B图形链路。
+
+```powershell
+# 使用PowerShell 7；Vivado默认位置可通过 -VivadoRoot 修改
+pwsh -File ./scripts/sim-step1.ps1
+pwsh -File ./scripts/run-step1-vivado.ps1 -Action Build
+pwsh -File ./scripts/run-step1-vivado.ps1 -Action Load
+```
+
+`Load` 仅通过JTAG加载，断电后需重新下载。Flash备份与构建产物保留在本地 `build/`，不随源码提交。`EraseAndLoad` 会擦除整片启动Flash，仅用于已获授权的清理操作，正常下载使用 `Load`。
+
 ## 当前进度：Group B（三维渲染与图形存储）已完成并仿真通过
 
 按三人最新分工（2026-12-02 调整版），Group B 负责三维计算管线、双页帧缓存、跨域换页握手及 P1 实体光栅化与深度测试。所有模块均使用可综合 Verilog-2001 编写，通过 `iverilog -g2005 -Wall` **0 警告编译**与 **10/10 独立自检仿真**。

@@ -1,0 +1,37 @@
+# Based on the Digilent Nexys A7-100T Master XDC.
+set_property -dict {PACKAGE_PIN E3 IOSTANDARD LVCMOS33} [get_ports CLK100MHZ]
+create_clock -name clk_sys -period 10.000 [get_ports CLK100MHZ]
+set_property -dict {PACKAGE_PIN C12 IOSTANDARD LVCMOS33} [get_ports CPU_RESETN]
+set_property -dict {PACKAGE_PIN N17 IOSTANDARD LVCMOS33} [get_ports BTNC]
+set_property -dict {PACKAGE_PIN E15 IOSTANDARD LVCMOS33} [get_ports ACL_MISO]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports ACL_MOSI]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports ACL_SCLK]
+set_property -dict {PACKAGE_PIN D15 IOSTANDARD LVCMOS33} [get_ports ACL_CSN]
+set_property -dict {PACKAGE_PIN C14 IOSTANDARD LVCMOS33} [get_ports TMP_SCL]
+set_property -dict {PACKAGE_PIN C15 IOSTANDARD LVCMOS33} [get_ports TMP_SDA]
+set_property -dict {PACKAGE_PIN G16 IOSTANDARD LVCMOS33 PULLUP true} [get_ports HYGRO_SCL]
+set_property -dict {PACKAGE_PIN H14 IOSTANDARD LVCMOS33 PULLUP true} [get_ports HYGRO_SDA]
+set_property -dict {PACKAGE_PIN D4 IOSTANDARD LVCMOS33} [get_ports UART_RXD_OUT]
+set_property -dict {PACKAGE_PIN H17 IOSTANDARD LVCMOS33} [get_ports {LED[0]}]
+set_property -dict {PACKAGE_PIN K15 IOSTANDARD LVCMOS33} [get_ports {LED[1]}]
+set_property -dict {PACKAGE_PIN J13 IOSTANDARD LVCMOS33} [get_ports {LED[2]}]
+set_property -dict {PACKAGE_PIN N14 IOSTANDARD LVCMOS33} [get_ports {LED[3]}]
+set_property -dict {PACKAGE_PIN R18 IOSTANDARD LVCMOS33} [get_ports {LED[4]}]
+set_property -dict {PACKAGE_PIN V17 IOSTANDARD LVCMOS33} [get_ports {LED[5]}]
+set_property -dict {PACKAGE_PIN U17 IOSTANDARD LVCMOS33} [get_ports {LED[6]}]
+set_property -dict {PACKAGE_PIN U16 IOSTANDARD LVCMOS33} [get_ports {LED[7]}]
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]
+
+# Mechanical button and open-drain bus inputs enter named two-flop synchronizers.
+set_false_path -from [get_ports BTNC] -to [get_pins {button_pipe_reg[0]/D}]
+set_false_path -from [get_ports CPU_RESETN]
+set_false_path -from [get_ports HYGRO_SCL] -to [get_pins {sensors/hygro_bus/scl_sync_reg[0]/D}]
+set_false_path -from [get_ports HYGRO_SDA] -to [get_pins {sensors/hygro_bus/sda_sync_reg[0]/D}]
+set_false_path -from [get_ports TMP_SCL] -to [get_pins {sensors/board_bus/scl_sync_reg[0]/D}]
+set_false_path -from [get_ports TMP_SDA] -to [get_pins {sensors/board_bus/sda_sync_reg[0]/D}]
+# These registered FPGA outputs drive slow buses or human-visible indicators.
+set_false_path -to [get_ports {ACL_CSN ACL_SCLK ACL_MOSI HYGRO_SCL HYGRO_SDA TMP_SCL TMP_SDA UART_RXD_OUT LED[*]}]
+# SPI mode 0 slave changes MISO on the falling SCLK edge. The master then
+# waits 500 ns, so bound the asynchronous input routing to the sampler.
+set_max_delay -datapath_only 100.000 -from [get_ports ACL_MISO] -to [all_registers]

@@ -12,3 +12,9 @@
 .Xil/
 .DS_Store
 __pycache__/
+
+# Local Vivado and A simulation output
+build/
+xsim.dir/
+*.pb
+*.wdb

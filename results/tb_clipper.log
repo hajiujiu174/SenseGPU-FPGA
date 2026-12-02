@@ -1,0 +1,9 @@
+VCD info: dumpfile results/tb_clipper.vcd opened for output.
+[PASS] Case1_Fully_Inside: vis=1 (4096,0,-8192)->(-4096,4096,-20480)
+[PASS] Case2_Cross_Near_P0: vis=1 (8192,4096,-4096)->(16384,8192,-12288)
+[PASS] Case3_Cross_Near_P1: vis=1 (-8192,4096,-12288)->(0,-4096,-4096)
+[PASS] Case4_Culled_Near: vis=0 (culled as expected)
+[PASS] Case5_Cross_Far_P1: vis=1 (0,0,-131072)->(131072,0,-262144)
+[PASS] Case6_Culled_Far: vis=0 (culled as expected)
+ALL tb_clipper TESTS PASSED (0 errors)
+sim/unit/tb_clipper.v:163: $finish called at 1595000 (1ps)

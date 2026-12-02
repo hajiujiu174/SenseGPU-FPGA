@@ -1,0 +1,7 @@
+VCD info: dumpfile results/tb_vertex_transform.vcd opened for output.
+[PASS] Case1_Identity: out=(4096,-4096,-12288) ovf=0
+[PASS] Case2_RotY_90: out=(0,2048,-20480) ovf=0
+[PASS] Case3_RotY_30: out=(5595,0,-14885) ovf=0
+[PASS] Case4_Overflow_Sat: out=(8388607,0,0) ovf=1
+ALL tb_vertex_transform TESTS PASSED (0 errors)
+sim/unit/tb_vertex_transform.v:147: $finish called at 285000 (1ps)

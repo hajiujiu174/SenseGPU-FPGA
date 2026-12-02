@@ -1,0 +1,8 @@
+VCD info: dumpfile results/tb_projection.vcd opened for output.
+[PASS] Case1_Center: sx=40960 (160.00 px) sy=30720 (120.00 px) q=16383 err=0
+[PASS] Case2_Pos_XY: sx=51200 (200.00 px) sy=20480 (80.00 px) q=16383 err=0
+[PASS] Case3_Neg_XY: sx=20480 (80.00 px) sy=40960 (160.00 px) q=32767 err=0
+[PASS] Case4_Near_Plane: sx=40960 (160.00 px) sy=30720 (120.00 px) q=65535 err=0
+[PASS] Case5_DivZero_Guard: sx=40960 (160.00 px) sy=30720 (120.00 px) q=0 err=1
+ALL tb_projection TESTS PASSED (0 errors)
+sim/unit/tb_projection.v:129: $finish called at 1825000 (1ps)

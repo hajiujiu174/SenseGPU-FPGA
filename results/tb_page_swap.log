@@ -1,0 +1,8 @@
+VCD info: dumpfile results/tb_page_swap.vcd opened for output.
+[PASS] Case1_Init: front=0, back=1, swap_pending=0
+[PASS] Case2_NoSwap_Unfinished: VBLANK ignored when frame not done
+[PASS] Swap 1: front=1, back=0, swap_count=1 (zero tearing)
+[PASS] Swap 2: front=0, back=1, swap_count=2 (zero tearing)
+[PASS] Swap 3: front=1, back=0, swap_count=3 (zero tearing)
+ALL tb_page_swap TESTS PASSED (0 errors)
+sim/unit/tb_page_swap.v:168: $finish called at 1606000 (1ps)

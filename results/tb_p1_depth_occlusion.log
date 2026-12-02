@@ -1,0 +1,9 @@
+VCD info: dumpfile results/tb_p1_depth_occlusion.vcd opened for output.
+[PASS] Test1_RAW_Hazard: same-address bypass prevented stale-Z overwrite (fb=0xf800, z=40000, bypass=1)
+[INFO] Order A->B: pass=27941, fail=4059
+[INFO] Order B->A: pass=27980, fail=4020
+[PASS] Test2/3_Order_Independence: diff_z=0, diff_non_tie=0 (exact q_A==q_B tie-line pixels=79)
+============================================================
+ALL tb_p1_depth_occlusion TESTS PASSED (0 errors)
+============================================================
+sim/unit/tb_p1_depth_occlusion.v:317: $finish called at 29838840000 (1ps)

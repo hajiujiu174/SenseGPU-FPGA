@@ -1,0 +1,9 @@
+VCD info: dumpfile results/tb_render_controller.vcd opened for output.
+[PASS] Frame0_Cube_Rot25_Clear: cycles=104681, edges_drawn=12, edges_culled=0, pix_written=77589, oob=0
+[PASS] Frame1_Cube_Rot60: cycles=2241, edges_drawn=12, edges_culled=0, pix_written=756, oob=0
+[PASS] Frame2_Cube_NearClip: cycles=2335, edges_drawn=8, edges_culled=4, pix_written=830, oob=0
+[PASS] Frame3_Board_Tilt: cycles=1969, edges_drawn=12, edges_culled=0, pix_written=736, oob=0
+============================================================
+ALL tb_render_controller TESTS PASSED (0 errors, 0 OOB)
+============================================================
+sim/unit/tb_render_controller.v:260: $finish called at 1112380000 (1ps)

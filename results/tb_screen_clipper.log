@@ -1,0 +1,8 @@
+VCD info: dumpfile results/tb_screen_clipper.vcd opened for output.
+[PASS] Case1_Inside: (10,20)->(300,200)
+[PASS] Case2_Left_Clip: (0,100)->(100,100)
+[PASS] Case3_Corner_Miss: culled (vis=0)
+[PASS] Case4_Full_Clip: (0,0)->(319,239)
+[PASS] Case5_Outside_R: culled (vis=0)
+ALL tb_screen_clipper TESTS PASSED (0 errors)
+sim/unit/tb_screen_clipper.v:109: $finish called at 1685000 (1ps)

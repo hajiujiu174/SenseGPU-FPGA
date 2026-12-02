@@ -1,0 +1,4 @@
+VCD info: dumpfile results/tb_model_rom.vcd opened for output.
+[PASS] Board slab vtx[0] = (-6144, -1024, 4096)
+ALL tb_model_rom TESTS PASSED (0 errors)
+sim/unit/tb_model_rom.v:99: $finish called at 226000 (1ps)

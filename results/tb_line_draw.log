@@ -1,0 +1,13 @@
+VCD info: dumpfile results/tb_line_draw.vcd opened for output.
+[PASS] Case1_Horiz_6410_6413: (10,20)->(13,20), pixels=4, first_addr=6410, last_addr=6413, stall=0
+[PASS] Case2_Diag_Shallow: (10,20)->(17,23), pixels=8, first_addr=6410, last_addr=7377, stall=0
+[PASS] Case3_Diag_Rev_Steep: (30,40)->(25,28), pixels=13, first_addr=12830, last_addr=8985, stall=0
+[PASS] Case4_Horiz_Reversed: (13,20)->(10,20), pixels=4, first_addr=6413, last_addr=6410, stall=0
+[PASS] Case4_Vert_Reversed: (100,50)->(100,45), pixels=6, first_addr=16100, last_addr=14500, stall=0
+[PASS] Case5_Single_Point: (50,60)->(50,60), pixels=1, first_addr=19250, last_addr=19250, stall=0
+[PASS] Case6_Backpressure: (10,20)->(20,27), pixels=11, first_addr=6410, last_addr=8660, stall=1
+[PASS] Case7_Full_Diagonal: (0,0)->(319,239), pixels=320, first_addr=0, last_addr=76799, stall=0
+============================================================
+ALL tb_line_draw TESTS PASSED (0 errors)
+============================================================
+sim/unit/tb_line_draw.v:272: $finish called at 4070000 (1ps)

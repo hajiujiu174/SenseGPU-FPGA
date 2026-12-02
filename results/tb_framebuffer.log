@@ -1,0 +1,7 @@
+VCD info: dumpfile results/tb_framebuffer.vcd opened for output.
+[PASS] Case1_Isolation: front=0xF800 untouched while back=0xAAAA written
+[PASS] Case2_ReadLatency: 1-cycle clk_pix reads of 6411..6413 matched
+[PASS] Case3_OOB: addr=76800 blocked and flagged oob_err=1
+[PASS] Case4_PostSwap: new front page shows 0xAAAA immediately after VBLANK swap
+ALL tb_framebuffer TESTS PASSED (0 errors)
+sim/unit/tb_framebuffer.v:193: $finish called at 974140 (1ps)

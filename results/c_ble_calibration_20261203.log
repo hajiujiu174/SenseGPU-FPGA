@@ -1,0 +1,28 @@
+03-12-2026 10:51:16
+Version: 4.29.1
+
+Starting 'Calibrate on the desk' for 'Calibrate request and event'
+   Connect...OK
+   Refresh...OK
+   Discover-Services...OK
+   Write-Descriptor...OK
+   HELLO...
+   |- Write...OK
+   WARNING:
+     - Value of the characteristic 'A55A01842807010F00090000004982' does not match ''
+   Select TWIN before calibration...
+   |- Write...OK
+   OK
+   CALIBRATE ACK...
+   |- Write...OK
+   OK
+   CALIBRATE asynchronous completion...WARNING:
+     - Value of the characteristic 'A55A0183170701E90014340A00B320' does not match ''
+   Sleep...OK
+   Post-calibration STATUS head...
+   |- Write...OK
+   WARNING:
+     - Value of the characteristic 'A55A01812A133A380A0000EB00FCFF030081081F' does not match ''
+   Post-calibration STATUS tail...WARNING:
+     - Value of the characteristic '179509701796A8' does not match ''
+   Disconnect...OK

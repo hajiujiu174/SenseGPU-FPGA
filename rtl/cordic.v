@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module cordic (
+module cordic #(parameter integer OUTPUT_PIPELINE=0)(
     input wire clk_sys, rst,
     input wire in_valid,
     output wire in_ready,
@@ -16,7 +16,7 @@ module cordic (
     reg signed [32:0] vx, vy;
     reg signed [25:0] vz;
     reg [4:0] iteration;
-    reg active, rotation;
+    reg active, rotation, final_pending;
     wire signed [32:0] vx_in = {{4{x[16]}}, x, 12'b0};
     wire signed [32:0] vy_in = {{4{y[16]}}, y, 12'b0};
     wire signed [25:0] angle_in = {{2{angle[15]}}, angle, 8'b0};
@@ -28,7 +28,7 @@ module cordic (
     wire signed [25:0] next_z = (positive == rotation) ?
         vz - atan_step(iteration) : vz + atan_step(iteration);
 
-    assign in_ready = !active && !out_valid;
+    assign in_ready = !active && !out_valid && !final_pending;
 
     function signed [25:0] atan_step;
         input [4:0] n;
@@ -72,6 +72,7 @@ module cordic (
             iteration <= 0;
             active <= 0;
             rotation <= 0;
+            final_pending <= 0;
             out_valid <= 0;
             atan_angle <= 0;
             cos_value <= 0;
@@ -79,7 +80,15 @@ module cordic (
             error <= 0;
         end else begin
             if (out_valid && out_ready) out_valid <= 0;
-            if (in_valid && in_ready) begin
+            if(final_pending)begin
+                final_pending<=0;out_valid<=1;
+                if(rotation)begin
+                    cos_value<=((vx+(vx<0?33'sd2047:33'sd2048))>>>12);
+                    sin_value<=((vy+(vy<0?33'sd2047:33'sd2048))>>>12);atan_angle<=0;
+                end else begin
+                    atan_angle<=round8({{3{vz[25]}},vz});cos_value<=0;sin_value<=0;
+                end
+            end else if (in_valid && in_ready) begin
                 error <= 0;
                 iteration <= 0;
                 rotation <= rotate;
@@ -120,15 +129,18 @@ module cordic (
                 vz <= next_z;
                 if (iteration == 19) begin
                     active <= 0;
-                    out_valid <= 1;
-                    if (rotation) begin
+                    if(OUTPUT_PIPELINE)final_pending<=1;
+                    else begin
+                     out_valid <= 1;
+                     if (rotation) begin
                         cos_value <= ((next_x + (next_x < 0 ? 33'sd2047 : 33'sd2048)) >>> 12);
                         sin_value <= ((next_y + (next_y < 0 ? 33'sd2047 : 33'sd2048)) >>> 12);
                         atan_angle <= 0;
-                    end else begin
+                     end else begin
                         atan_angle <= round8({{3{next_z[25]}}, next_z});
                         cos_value <= 0;
                         sin_value <= 0;
+                     end
                     end
                 end else iteration <= iteration + 1'b1;
             end

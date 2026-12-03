@@ -1,0 +1,511 @@
+{
+  "date": "2026-12-03",
+  "tool": "Vivado XSim 2024.2",
+  "suite_count": 42,
+  "suites": [
+    {
+      "bench": "tb_accel_calib",
+      "result": "PASS",
+      "evidence": "PASS tb_accel_calib"
+    },
+    {
+      "bench": "tb_accel_filter",
+      "result": "PASS",
+      "evidence": "PASS tb_accel_filter"
+    },
+    {
+      "bench": "tb_adt7420_driver",
+      "result": "PASS",
+      "evidence": "PASS tb_adt7420_driver"
+    },
+    {
+      "bench": "tb_adxl362_driver",
+      "result": "PASS",
+      "evidence": "PASS tb_adxl362_driver"
+    },
+    {
+      "bench": "tb_ble_link",
+      "result": "PASS",
+      "evidence": "PASS tb_ble_link"
+    },
+    {
+      "bench": "tb_ble_protocol",
+      "result": "PASS",
+      "evidence": "PASS tb_ble_protocol"
+    },
+    {
+      "bench": "tb_clipper",
+      "result": "PASS",
+      "evidence": "ALL tb_clipper TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_collision_detect",
+      "result": "PASS",
+      "evidence": "PASS tb_collision_detect"
+    },
+    {
+      "bench": "tb_collision_pipeline",
+      "result": "PASS",
+      "evidence": "PASS tb_collision_pipeline"
+    },
+    {
+      "bench": "tb_command_router",
+      "result": "PASS",
+      "evidence": "PASS tb_command_router"
+    },
+    {
+      "bench": "tb_cordic",
+      "result": "PASS",
+      "evidence": "PASS tb_cordic"
+    },
+    {
+      "bench": "tb_display_status",
+      "result": "PASS",
+      "evidence": "PASS tb_display_status"
+    },
+    {
+      "bench": "tb_env_monitor",
+      "result": "PASS",
+      "evidence": "PASS tb_env_monitor"
+    },
+    {
+      "bench": "tb_fixed_sqrt",
+      "result": "PASS",
+      "evidence": "PASS tb_fixed_sqrt"
+    },
+    {
+      "bench": "tb_framebuffer",
+      "result": "PASS",
+      "evidence": "ALL tb_framebuffer TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_game_engine",
+      "result": "PASS",
+      "evidence": "PASS tb_game_engine: wall, full serpentine level, pause, goal once, invalid input"
+    },
+    {
+      "bench": "tb_hud_fb_bridge",
+      "result": "PASS",
+      "evidence": "PASS tb_hud_fb_bridge"
+    },
+    {
+      "bench": "tb_hud_overlay",
+      "result": "PASS",
+      "evidence": "PASS tb_hud_overlay"
+    },
+    {
+      "bench": "tb_hygro_driver",
+      "result": "PASS",
+      "evidence": "PASS tb_hygro_driver"
+    },
+    {
+      "bench": "tb_i2c_master",
+      "result": "PASS",
+      "evidence": "PASS tb_i2c_master"
+    },
+    {
+      "bench": "tb_input_control",
+      "result": "PASS",
+      "evidence": "PASS tb_input_control"
+    },
+    {
+      "bench": "tb_level_rom",
+      "result": "PASS",
+      "evidence": "PASS tb_level_rom"
+    },
+    {
+      "bench": "tb_line_draw",
+      "result": "PASS",
+      "evidence": "ALL tb_line_draw TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_mode_controller",
+      "result": "PASS",
+      "evidence": "PASS tb_mode_controller"
+    },
+    {
+      "bench": "tb_model_rom",
+      "result": "PASS",
+      "evidence": "ALL tb_model_rom TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_motion_guard",
+      "result": "PASS",
+      "evidence": "PASS tb_motion_guard"
+    },
+    {
+      "bench": "tb_orientation_matrix",
+      "result": "PASS",
+      "evidence": "PASS tb_orientation_matrix"
+    },
+    {
+      "bench": "tb_p1_depth_occlusion",
+      "result": "PASS",
+      "evidence": "ALL tb_p1_depth_occlusion TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_page_swap",
+      "result": "PASS",
+      "evidence": "ALL tb_page_swap TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_pixel_fetch",
+      "result": "PASS",
+      "evidence": "PASS tb_pixel_fetch"
+    },
+    {
+      "bench": "tb_projection",
+      "result": "PASS",
+      "evidence": "ALL tb_projection TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_render_controller",
+      "result": "PASS",
+      "evidence": "ALL tb_render_controller TESTS PASSED (0 errors, 0 OOB)"
+    },
+    {
+      "bench": "tb_scene_renderer",
+      "result": "PASS",
+      "evidence": "PASS tb_scene_renderer: full maze, moving ball, snapshot, backpressure, abort, TWIN"
+    },
+    {
+      "bench": "tb_screen_clipper",
+      "result": "PASS",
+      "evidence": "ALL tb_screen_clipper TESTS PASSED (0 errors)"
+    },
+    {
+      "bench": "tb_seg_display",
+      "result": "PASS",
+      "evidence": "PASS tb_seg_display"
+    },
+    {
+      "bench": "tb_sense_a",
+      "result": "PASS",
+      "evidence": "PASS tb_sense_a"
+    },
+    {
+      "bench": "tb_spi_master",
+      "result": "PASS",
+      "evidence": "PASS tb_spi_master"
+    },
+    {
+      "bench": "tb_state_snapshot",
+      "result": "PASS",
+      "evidence": "PASS tb_state_snapshot"
+    },
+    {
+      "bench": "tb_system_top",
+      "result": "PASS",
+      "evidence": "PASS tb_system_top: three real VGA swaps, sensors, local game/pause, wire UART HELLO, TWIN mode"
+    },
+    {
+      "bench": "tb_tilt_estimator",
+      "result": "PASS",
+      "evidence": "PASS tb_tilt_estimator"
+    },
+    {
+      "bench": "tb_uart_rx",
+      "result": "PASS",
+      "evidence": "PASS tb_uart_rx"
+    },
+    {
+      "bench": "tb_vertex_transform",
+      "result": "PASS",
+      "evidence": "ALL tb_vertex_transform TESTS PASSED (0 errors)"
+    }
+  ],
+  "implementation": {
+    "part": "xc7a100tcsg324-1",
+    "sys_mhz": 100,
+    "pixel_mhz": 25,
+    "wns_ns": 0.513,
+    "whs_ns": 0.02,
+    "tns_ns": 0,
+    "ths_ns": 0,
+    "unconstrained_internal_endpoints": 0,
+    "hud_bus_skew_ns": 1.884,
+    "hud_bus_skew_slack_ns": 8.116,
+    "lut": 11179,
+    "ff": 13004,
+    "ramb36": 36,
+    "ramb18": 0,
+    "dsp": 52,
+    "jtag_done": 1,
+    "jtag_crc_error": 0,
+    "bitstream_sha256": "84588A7EEC9C9C545D20415E7D63BA72B570D7D31630FEEB26CC10417F5CB6EB",
+    "drc_errors": 0,
+    "drc_warnings_present": true,
+    "jtag_reverified": "2026-12-03",
+    "rtl_constraints_sha256": "D251C2B35905509742486EF2F9DE81DE81001E0173E0C3648EB816C106A37F5B"
+  },
+  "pending": [
+    "Integrated VGA TWIN/GAME/HUD visual acceptance: no display/cable currently available",
+    "Ten human game trials and measured physical orientation/latency",
+    "Persistent Flash cold boot; current image is volatile JTAG only",
+    "P1 solid/depth integration remains separate from current wireframe top"
+  ],
+  "simulation_date": "2026-12-02",
+  "ble": {
+    "result": "PASS",
+    "exact_response_checks": [
+      "PING exact echo and CRC",
+      "Duplicate PING exact replay",
+      "Bad subscription argument",
+      "Bad CRC rejected without reply",
+      "Parser resynchronizes after bad CRC",
+      "Heartbeat expiry denies STATUS",
+      "PING after new session",
+      "Select GAME",
+      "Restart game",
+      "Resume game",
+      "Pause game",
+      "Reset manual view",
+      "Select TWIN",
+      "Apply default thresholds through sensor ACK",
+      "Enable 5 Hz telemetry",
+      "Disable telemetry",
+      "Enable 10 Hz stream",
+      "Stop 10 Hz stream",
+      "Stream stopped without further notifications",
+      "PING before expiry check"
+    ],
+    "captured_frames_crc_valid": [
+      {
+        "type": "84",
+        "seq": 1,
+        "payload": "010F0007000000"
+      },
+      {
+        "type": "81",
+        "seq": 6,
+        "payload": "56A8050000EB000900F5FF97089D1695090C17",
+        "ms": 370774,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.09,
+        "pitch_deg": -0.11,
+        "temp_c": 21.99,
+        "rh_pct": 57.89,
+        "board_c": 24.53,
+        "fps": 59.0
+      },
+      {
+        "type": "81",
+        "seq": 12,
+        "payload": "A8AA050000EB000A00F9FF99089B1692097017",
+        "ms": 371368,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.1,
+        "pitch_deg": -0.07,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 13,
+        "payload": "0CAB050000EB000700F5FF99089B1692097017",
+        "ms": 371468,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.07,
+        "pitch_deg": -0.11,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 14,
+        "payload": "70AB050000EB000700F6FF99089B1692097017",
+        "ms": 371568,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.07,
+        "pitch_deg": -0.1,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 15,
+        "payload": "D4AB050000EB000D00F9FF99089B1692097017",
+        "ms": 371668,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.13,
+        "pitch_deg": -0.07,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 16,
+        "payload": "38AC050000EB000A00FEFF99089B1692097017",
+        "ms": 371768,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.1,
+        "pitch_deg": -0.02,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 17,
+        "payload": "9CAC050000EB000900FBFF99089B1692097017",
+        "ms": 371868,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.09,
+        "pitch_deg": -0.05,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 18,
+        "payload": "00AD050000EB000900F5FF99089B1692097017",
+        "ms": 371968,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.09,
+        "pitch_deg": -0.11,
+        "temp_c": 22.01,
+        "rh_pct": 57.87,
+        "board_c": 24.5,
+        "fps": 60.0
+      },
+      {
+        "type": "81",
+        "seq": 19,
+        "payload": "64AD050000EB000A00FCFF97089D1692090C17",
+        "ms": 372068,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.1,
+        "pitch_deg": -0.04,
+        "temp_c": 21.99,
+        "rh_pct": 57.89,
+        "board_c": 24.5,
+        "fps": 59.0
+      },
+      {
+        "type": "81",
+        "seq": 20,
+        "payload": "C8AD050000EB000B00F9FF97089D1692090C17",
+        "ms": 372168,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.11,
+        "pitch_deg": -0.07,
+        "temp_c": 21.99,
+        "rh_pct": 57.89,
+        "board_c": 24.5,
+        "fps": 59.0
+      },
+      {
+        "type": "81",
+        "seq": 21,
+        "payload": "2CAE050000EB000A00F6FF97089D1694090C17",
+        "ms": 372268,
+        "mode": 0,
+        "flags": "00EB",
+        "roll_deg": 0.1,
+        "pitch_deg": -0.1,
+        "temp_c": 21.99,
+        "rh_pct": 57.89,
+        "board_c": 24.52,
+        "fps": 59.0
+      },
+      {
+        "type": "84",
+        "seq": 21,
+        "payload": "010F0008000000"
+      }
+    ],
+    "status_fragments": [
+      "A55A0181061356A8050000EB000900F5FF97089D",
+      "1695090C17A7CC",
+      "A55A01810C13A8AA050000EB000A00F9FF99089B",
+      "169209701733D2",
+      "A55A01810D130CAB050000EB000700F5FF99089B",
+      "1692097017EFBF",
+      "A55A01810E1370AB050000EB000700F6FF99089B",
+      "1692097017A929",
+      "A55A01810F13D4AB050000EB000D00F9FF99089B",
+      "1692097017C00D",
+      "A55A0181101338AC050000EB000A00FEFF99089B",
+      "1692097017B94A",
+      "A55A018111139CAC050000EB000900FBFF99089B",
+      "1692097017CCE2",
+      "A55A0181121300AD050000EB000900F5FF99089B",
+      "1692097017873F",
+      "A55A0181131364AD050000EB000A00FCFF97089D",
+      "1692090C17F57D",
+      "A55A01811413C8AD050000EB000B00F9FF97089D",
+      "1692090C17229F",
+      "A55A018115132CAE050000EB000A00F6FF97089D",
+      "1694090C17E343"
+    ],
+    "telemetry_status_count": 10,
+    "telemetry_intervals_ms": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "date": "2026-12-03",
+    "firmware": "RN4871 V1.18.3",
+    "uart": "115200 8N1",
+    "transport": "GATT indications CCCD 0200",
+    "gatt_cache_refresh_after_jtag_reload": true,
+    "calibration": {
+      "ack": "OK",
+      "completion_event_code": 1,
+      "captured_frames_crc_valid": [
+        {
+          "type": "84",
+          "seq": 40,
+          "payload": "010F0009000000"
+        },
+        {
+          "type": "83",
+          "seq": 23,
+          "payload": "01E90014340A00"
+        },
+        {
+          "type": "81",
+          "seq": 42,
+          "payload": "3A380A0000EB00FCFF030081081F1795097017",
+          "ms": 669754,
+          "mode": 0,
+          "flags": "00EB",
+          "roll_deg": -0.04,
+          "pitch_deg": 0.03,
+          "temp_c": 21.77,
+          "rh_pct": 59.19,
+          "board_c": 24.53,
+          "fps": 60.0
+        }
+      ],
+      "post_calibration_pose_valid": true
+    }
+  }
+}

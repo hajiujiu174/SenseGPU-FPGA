@@ -1,0 +1,121 @@
+03-12-2026 10:46:19
+Version: 4.29.1
+
+Starting 'V1 protocol smoke test' for 'Run V1 smoke test'
+   Connect...OK
+   Refresh...OK
+   Discover-Services...OK
+   Write-Descriptor...OK
+   HELLO session...
+   |- Write...OK
+   WARNING:
+     - Value of the characteristic 'A55A01840107010F00070000003345' does not match ''
+   PING exact echo and CRC...
+   |- Write...OK
+   OK
+   Duplicate PING exact replay...
+   |- Write...OK
+   OK
+   Bad subscription argument...
+   |- Write...OK
+   OK
+   Bad CRC rejected without reply...
+   |- Write...OK
+   OK
+   Parser resynchronizes after bad CRC...
+   |- Write...OK
+   OK
+   STATUS first fragment...
+   |- Write...OK
+   WARNING:
+     - Value of the characteristic 'A55A0181061356A8050000EB000900F5FF97089D' does not match ''
+   STATUS continuation if fragmented...WARNING:
+     - Value of the characteristic '1695090C17A7CC' does not match ''
+   Select GAME...
+   |- Write...OK
+   OK
+   Restart game...
+   |- Write...OK
+   OK
+   Resume game...
+   |- Write...OK
+   OK
+   Pause game...
+   |- Write...OK
+   OK
+   Reset manual view...
+   |- Write...OK
+   OK
+   Select TWIN...
+   |- Write...OK
+   OK
+   Apply default thresholds through sensor ACK...
+   |- Write...OK
+   OK
+   Enable 5 Hz telemetry...
+   |- Write...OK
+   OK
+   Disable telemetry...
+   |- Write...OK
+   OK
+   Enable 10 Hz stream...
+   |- Write...OK
+   OK
+   Telemetry fragment 1...WARNING:
+     - Value of the characteristic 'A55A01810C13A8AA050000EB000A00F9FF99089B' does not match ''
+   Telemetry fragment 2...WARNING:
+     - Value of the characteristic '169209701733D2' does not match ''
+   Telemetry fragment 3...WARNING:
+     - Value of the characteristic 'A55A01810D130CAB050000EB000700F5FF99089B' does not match ''
+   Telemetry fragment 4...WARNING:
+     - Value of the characteristic '1692097017EFBF' does not match ''
+   Telemetry fragment 5...WARNING:
+     - Value of the characteristic 'A55A01810E1370AB050000EB000700F6FF99089B' does not match ''
+   Telemetry fragment 6...WARNING:
+     - Value of the characteristic '1692097017A929' does not match ''
+   Telemetry fragment 7...WARNING:
+     - Value of the characteristic 'A55A01810F13D4AB050000EB000D00F9FF99089B' does not match ''
+   Telemetry fragment 8...WARNING:
+     - Value of the characteristic '1692097017C00D' does not match ''
+   Telemetry fragment 9...WARNING:
+     - Value of the characteristic 'A55A0181101338AC050000EB000A00FEFF99089B' does not match ''
+   Telemetry fragment 10...WARNING:
+     - Value of the characteristic '1692097017B94A' does not match ''
+   Telemetry fragment 11...WARNING:
+     - Value of the characteristic 'A55A018111139CAC050000EB000900FBFF99089B' does not match ''
+   Telemetry fragment 12...WARNING:
+     - Value of the characteristic '1692097017CCE2' does not match ''
+   Telemetry fragment 13...WARNING:
+     - Value of the characteristic 'A55A0181121300AD050000EB000900F5FF99089B' does not match ''
+   Telemetry fragment 14...WARNING:
+     - Value of the characteristic '1692097017873F' does not match ''
+   Telemetry fragment 15...WARNING:
+     - Value of the characteristic 'A55A0181131364AD050000EB000A00FCFF97089D' does not match ''
+   Telemetry fragment 16...WARNING:
+     - Value of the characteristic '1692090C17F57D' does not match ''
+   Telemetry fragment 17...WARNING:
+     - Value of the characteristic 'A55A01811413C8AD050000EB000B00F9FF97089D' does not match ''
+   Telemetry fragment 18...WARNING:
+     - Value of the characteristic '1692090C17229F' does not match ''
+   Telemetry fragment 19...WARNING:
+     - Value of the characteristic 'A55A018115132CAE050000EB000A00F6FF97089D' does not match ''
+   Telemetry fragment 20...WARNING:
+     - Value of the characteristic '1694090C17E343' does not match ''
+   Stop 10 Hz stream...OK
+   Sleep...OK
+   Stream stopped without further notifications...OK
+   PING before expiry check...
+   |- Write...OK
+   OK
+   Sleep...OK
+   Heartbeat expiry denies STATUS...
+   |- Write...OK
+   OK
+   HELLO restores session...
+   |- Write...OK
+   WARNING:
+     - Value of the characteristic 'A55A01841507010F0008000000CC5E' does not match ''
+   PING after new session...
+   |- Write...OK
+   OK
+   Disconnect...OK

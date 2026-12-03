@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-suite description="Calibration command and asynchronous result">
+  <target id="board" name="SenseGPU" address="${EXTRA_ADDRESS}" />
+  <test id="check" description="Calibrate on the desk" target="board">
+    <connect timeout="10000" />
+    <refresh />
+    <discover-services />
+    <write-descriptor uuid="00002902-0000-1000-8000-00805f9b34fb" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616" value="0200" />
+    <assert-notification description="HELLO" timeout="1500" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <write service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-8841-43f4-a8d4-ecbe34729bb3" value="A55A010128000B4A" />
+      <assert-value value="" expected="SUCCESS_WARNING_ON_FAIL" />
+    </assert-notification>
+    <assert-notification description="Select TWIN before calibration" timeout="1500" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <write service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-8841-43f4-a8d4-ecbe34729bb3" value="A55A01102701009D90" />
+      <assert-value value="A55A0180270210001062" />
+    </assert-notification>
+    <assert-notification description="CALIBRATE ACK" timeout="1500" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <write service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-8841-43f4-a8d4-ecbe34729bb3" value="A55A01112900593A" />
+      <assert-value value="A55A0180290211007BF3" />
+    </assert-notification>
+    <assert-notification description="CALIBRATE asynchronous completion" timeout="2000" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <assert-value value="" expected="SUCCESS_WARNING_ON_FAIL" />
+    </assert-notification>
+    <sleep timeout="1000" />
+    <assert-notification description="Post-calibration STATUS head" timeout="1500" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <write service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-8841-43f4-a8d4-ecbe34729bb3" value="A55A01022A003975" />
+      <assert-value value="" expected="SUCCESS_WARNING_ON_FAIL" />
+    </assert-notification>
+    <assert-notification description="Post-calibration STATUS tail" timeout="800" service-uuid="49535343-fe7d-4ae5-8fa9-9fafd205e455" characteristic-uuid="49535343-1e4d-4bd9-ba61-23c647249616">
+      <assert-value value="" expected="SUCCESS_WARNING_ON_FAIL" />
+    </assert-notification>
+    <disconnect />
+  </test>
+  <run-test ref="check" description="Calibrate request and event" />
+</test-suite>

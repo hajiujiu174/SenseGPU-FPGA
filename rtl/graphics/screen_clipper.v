@@ -40,6 +40,9 @@ module screen_clipper #(
     localparam [2:0] S_DIV    = 3'd2;
     localparam [2:0] S_APPLY  = 3'd3;
     localparam [2:0] S_OUT    = 3'd4;
+    localparam [2:0] S_ABS    = 3'd5;
+    localparam [2:0] S_MUL    = 3'd6;
+    localparam [2:0] S_SETUP  = 3'd7;
 
     reg [2:0] state;
 
@@ -130,6 +133,7 @@ module screen_clipper #(
             div_den     <= 18'd1;
             div_quot    <= 34'd0;
             div_cnt     <= 6'd0;
+            num_a<=0;num_b<=0;den_s<=0;abs_a<=0;abs_b<=0;abs_d<=0;prod_ab<=0;
         end else begin
             case (state)
                 S_IDLE: begin
@@ -167,51 +171,56 @@ module screen_clipper #(
                             // BOTTOM: y = Y_MAX, compute x = x0 + dx * (Y_MAX - y0) / dy
                             clip_edge  <= 2'd3;
                             base_coord <= x0;
-                            num_a = dx_s;
-                            num_b = {Y_MAX_S[16], Y_MAX_S} - {y0[16], y0};
-                            den_s = dy_s;
+                            num_a <= dx_s;
+                            num_b <= {Y_MAX_S[16], Y_MAX_S} - {y0[16], y0};
+                            den_s <= dy_s;
                         end else if (code_out[2]) begin
                             // TOP: y = Y_MIN, compute x = x0 + dx * (Y_MIN - y0) / dy
                             clip_edge  <= 2'd2;
                             base_coord <= x0;
-                            num_a = dx_s;
-                            num_b = {Y_MIN_S[16], Y_MIN_S} - {y0[16], y0};
-                            den_s = dy_s;
+                            num_a <= dx_s;
+                            num_b <= {Y_MIN_S[16], Y_MIN_S} - {y0[16], y0};
+                            den_s <= dy_s;
                         end else if (code_out[1]) begin
                             // RIGHT: x = X_MAX, compute y = y0 + dy * (X_MAX - x0) / dx
                             clip_edge  <= 2'd1;
                             base_coord <= y0;
-                            num_a = dy_s;
-                            num_b = {X_MAX_S[16], X_MAX_S} - {x0[16], x0};
-                            den_s = dx_s;
+                            num_a <= dy_s;
+                            num_b <= {X_MAX_S[16], X_MAX_S} - {x0[16], x0};
+                            den_s <= dx_s;
                         end else begin
                             // LEFT: x = X_MIN, compute y = y0 + dy * (X_MIN - x0) / dx
                             clip_edge  <= 2'd0;
                             base_coord <= y0;
-                            num_a = dy_s;
-                            num_b = {X_MIN_S[16], X_MIN_S} - {x0[16], x0};
-                            den_s = dx_s;
+                            num_a <= dy_s;
+                            num_b <= {X_MIN_S[16], X_MIN_S} - {x0[16], x0};
+                            den_s <= dx_s;
                         end
 
+                        state <= S_ABS;
+                    end
+                end
+                S_ABS: begin
                         if (den_s == 18'sd0) begin
                             out_visible <= 1'b0;
                             out_valid   <= 1'b1;
                             state       <= S_OUT;
                         end else begin
-                            abs_a   = num_a[17] ? (~num_a + 18'd1) : num_a;
-                            abs_b   = num_b[17] ? (~num_b + 18'd1) : num_b;
-                            abs_d   = den_s[17] ? (~den_s + 18'd1) : den_s;
-                            prod_ab = abs_a * abs_b + {19'd0, abs_d[17:1]}; // round half-up
+                            abs_a   <= num_a[17] ? (~num_a + 18'd1) : num_a;
+                            abs_b   <= num_b[17] ? (~num_b + 18'd1) : num_b;
+                            abs_d   <= den_s[17] ? (~den_s + 18'd1) : den_s;
                             res_neg <= num_a[17] ^ num_b[17] ^ den_s[17];
-
+                            state <= S_MUL;
+                        end
+                end
+                S_MUL: begin prod_ab<=abs_a*abs_b;state<=S_SETUP;end
+                S_SETUP: begin
                             div_rem  <= 34'd0;
-                            div_num  <= prod_ab[33:0];
+                            div_num  <= prod_ab[33:0]+{17'd0,abs_d[17:1]};
                             div_den  <= abs_d;
                             div_quot <= 34'd0;
                             div_cnt  <= 6'd0;
                             state    <= S_DIV;
-                        end
-                    end
                 end
 
                 S_DIV: begin

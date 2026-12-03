@@ -18,3 +18,6 @@ build/
 xsim.dir/
 *.pb
 *.wdb
+clockInfo.txt
+# Local pause notes contain workstation and phone diagnostics.
+docs/C开发暂停记录.md

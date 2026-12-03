@@ -2,9 +2,23 @@
 
 基于 Digilent Nexys A7（Artix-7 XC7A100T）的自主三维图形渲染引擎、双轴倾斜数字孪生（TWIN）与原生三维重力迷宫（GAME）系统。
 
-## C部分步骤1：VGA彩条已上板验收
+## C 部分：整机集成、游戏与 BLE
 
-新增100 MHz/25 MHz时钟与双域复位、640×480 VGA扫描和八色竖彩条。三帧逐像素XSim验证及综合布线通过，用户现场确认彩条稳定显示。详细结果、引脚与复现命令见 [C步骤1验收](docs/C步骤1_VGA彩条验收.md)。本步骤尚未接入游戏、BLE及完整A/B图形链路。
+整机入口为 `rtl/top/system_top.v`，接入 A 感知/HUD、B 线框/双缓冲/换页，并加入本地模式控制、100 Hz 蛇形迷宫、UART/BLE 协议与数码管。操作、接线、业务帧和复现流程见 [C 部分交接](docs/C部分交接.md)，先后顺序见 [C 方案开发与验收顺序](docs/C方案开发与验收顺序.md)。B 的 P1 光栅/深度仍是独立路径，未接入当前整机。
+
+42 项仿真回归通过，整机 100 MHz 布线通过（WNS +0.513 ns、WHS +0.020 ns），JTAG 配置与手机 BLE 业务、标定事件和 10 Hz 遥测已有实测。完整结果、DRC 提示和未验收边界见 [C 整机验收记录](docs/C整机验收记录.md)。
+
+```powershell
+pwsh -File ./scripts/sim-c.ps1 -All
+pwsh -File ./scripts/run-system.ps1 -Action Build
+pwsh -File ./scripts/run-system.ps1 -Action Load
+```
+
+用户目前暂时没有可用的 VGA 显示器或线缆，整机 TWIN/GAME/HUD 的实物画面待补验；已有彩条现场验收与仿真结果分别记录。
+
+### VGA 彩条基线
+
+独立基线包含100 MHz/25 MHz时钟与双域复位、640×480 VGA扫描和八色竖彩条。三帧逐像素XSim验证及综合布线通过，用户现场确认彩条稳定显示。详细结果、引脚与复现命令见 [C步骤1验收](docs/C步骤1_VGA彩条验收.md)。
 
 ```powershell
 # 使用PowerShell 7；Vivado默认位置可通过 -VivadoRoot 修改

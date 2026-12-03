@@ -6,7 +6,9 @@
 
 > **分工调整要点**：按最新分工，**帧缓存（`framebuffer.v`）与跨域换页握手（`page_swap.v`）由 B 负责**，HUD 叠加由 A 负责，C 负责 VGA 时序/像素读取、游戏物理/碰撞、BLE 通信与顶层集成。渲染片元写口转为 **B 内部连接**，B 对 C 的核心边界变更为 **VGA 帧缓存读取接口 + 垂直消隐换页接口**。
 
-适用器件基线：Digilent Nexys A7（Artix-7 XC7A100T），系统主时钟 `clk_sys = 100 MHz`，像素时钟 `clk_pix = 25.175 MHz`，各域高有效同步释放复位 `rst_sys / rst_pix`。
+适用器件基线：Digilent Nexys A7（Artix-7 XC7A100T），系统主时钟 `clk_sys = 100 MHz`，像素时钟 `clk_pix = 25.000 MHz`（按 V1.1 冻结方案与已验收 MMCM 配置），各域高有效同步释放复位 `rst_sys / rst_pix`。
+
+整机适配、计算流水级调整和实际帧缓存读口说明见 [C 部分交接](C部分交接.md)。P1 光栅/深度路径保持独立验收，当前整机接入线框路径。
 
 ---
 

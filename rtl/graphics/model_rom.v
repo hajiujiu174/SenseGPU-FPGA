@@ -51,6 +51,10 @@ module model_rom (
     // Model metadata (combinational)
     always @(*) begin
         case (model_sel)
+            2'd3: begin
+                num_vertices = 8'd6;
+                num_edges = 8'd12;
+            end
             2'd0: begin
                 num_vertices = 8'd8;
                 num_edges    = 8'd12;
@@ -68,7 +72,19 @@ module model_rom (
 
     // Synchronous vertex ROM lookup
     always @(posedge clk_sys) begin
-        if (model_sel == 2'd1) begin
+        if (model_sel == 2'd3) begin
+            // Octahedron: a six-vertex, eight-face low-polygon ball.
+            vtx_x <= 0; vtx_y <= 0; vtx_z <= 0;
+            case (vtx_idx)
+                0: vtx_z <= FP_POS_1P00;
+                1: vtx_x <= FP_POS_1P00;
+                2: vtx_y <= FP_POS_1P00;
+                3: vtx_x <= FP_NEG_1P00;
+                4: vtx_y <= FP_NEG_1P00;
+                5: vtx_z <= FP_NEG_1P00;
+                default: begin end
+            endcase
+        end else if (model_sel == 2'd1) begin
             // Board slab: X in [-1.5, 1.5], Y in [-0.25, 0.25], Z in [-1.0, 1.0]
             case (vtx_idx[2:0])
                 3'd0: begin vtx_x <= FP_NEG_1P50; vtx_y <= FP_NEG_0P25; vtx_z <= FP_POS_1P00; end
@@ -98,6 +114,23 @@ module model_rom (
 
     // Synchronous edge ROM lookup (12 edges of cube/slab)
     always @(posedge clk_sys) begin
+      if (model_sel == 2'd3) begin
+        edge_color <= COL_ORANGE;
+        case (edge_idx)
+          0:begin edge_v0<=0;edge_v1<=1;end
+          1:begin edge_v0<=0;edge_v1<=2;end
+          2:begin edge_v0<=0;edge_v1<=3;end
+          3:begin edge_v0<=0;edge_v1<=4;end
+          4:begin edge_v0<=5;edge_v1<=1;end
+          5:begin edge_v0<=5;edge_v1<=2;end
+          6:begin edge_v0<=5;edge_v1<=3;end
+          7:begin edge_v0<=5;edge_v1<=4;end
+          8:begin edge_v0<=1;edge_v1<=2;end
+          9:begin edge_v0<=2;edge_v1<=3;end
+          10:begin edge_v0<=3;edge_v1<=4;end
+          default:begin edge_v0<=4;edge_v1<=1;end
+        endcase
+      end else begin
         case (edge_idx[3:0])
             // Front face (z = +1)
             4'd0:  begin edge_v0 <= 8'd0; edge_v1 <= 8'd1; edge_color <= (model_sel == 2'd1) ? COL_BLUE   : COL_CYAN;   end
@@ -116,6 +149,7 @@ module model_rom (
             4'd11: begin edge_v0 <= 8'd3; edge_v1 <= 8'd7; edge_color <= (model_sel == 2'd1) ? COL_GREEN  : COL_WHITE;  end
             default: begin edge_v0 <= 8'd0; edge_v1 <= 8'd0; edge_color <= 16'h0000; end
         endcase
+      end
     end
 
 endmodule

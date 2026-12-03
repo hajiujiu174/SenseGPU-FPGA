@@ -16,5 +16,5 @@ try {
     Run "$bin/xelab.exe" @('tb_vga_step1','glbl','-L','unisims_ver','-s','step1')
     Set-Content run.tcl @('run all','quit')
     Run "$bin/xsim.exe" @('step1','-tclbatch','run.tcl','-log','tb_vga_step1.log')
-    if(!(Select-String tb_vga_step1.log -SimpleMatch 'PASS tb_vga_step1' -Quiet)) {throw 'Missing pass marker'}
+    if(!(Select-String -LiteralPath tb_vga_step1.log -Pattern 'PASS tb_vga_step1' -SimpleMatch -Quiet)) {throw 'Missing pass marker'}
 } finally {Pop-Location}

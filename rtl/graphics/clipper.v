@@ -38,15 +38,11 @@ module clipper #(
     output reg  signed [23:0] ox1, oy1, oz1
 );
 
-    localparam [2:0] S_IDLE      = 3'd0;
-    localparam [2:0] S_NEAR_CHK  = 3'd1;
-    localparam [2:0] S_FAR_CHK   = 3'd2;
-    localparam [2:0] S_DIV       = 3'd3;
-    localparam [2:0] S_INTERP    = 3'd4;
-    localparam [2:0] S_OUT       = 3'd5;
+    localparam [3:0] S_IDLE=0,S_NEAR_CHK=1,S_FAR_CHK=2,S_DIV=3,
+                     S_INTERP=4,S_OUT=5,S_DIFF=6,S_MUL=7,S_STEP=8;
 
-    reg [2:0] state;
-    reg [2:0] return_state; // Where to go after S_INTERP (S_FAR_CHK or S_OUT)
+    reg [3:0] state;
+    reg [3:0] return_state; // Where to go after S_INTERP (S_FAR_CHK or S_OUT)
     reg       clip_p0;      // 1: clip endpoint 0, 0: clip endpoint 1
     reg       clip_is_near; // 1: near plane, 0: far plane
 
@@ -55,7 +51,8 @@ module clipper #(
 
     // Iterative unsigned divider for t_q16 = (num << 16) / den
     // Since 0 <= num <= den, quotient fits in 17 bits (0..65536).
-    reg [40:0] div_rem;
+    // The restoring remainder is always smaller than the 25-bit divisor.
+    reg [24:0] div_rem;
     reg [24:0] div_den;
     reg [40:0] div_num_shift;
     reg [16:0] div_quot;
@@ -76,16 +73,15 @@ module clipper #(
                                         : ({{1{py0[23]}}, py0} - {{1{py1[23]}}, py1});
     wire signed [17:0] t_signed = {1'b0, div_quot}; // 0..65536
 
-    wire signed [42:0] dx_prod = dx_seg * t_signed;
-    wire signed [42:0] dy_prod = dy_seg * t_signed;
+    reg signed [24:0] dx_saved,dy_saved,base_x_saved,base_y_saved;
+    reg signed [42:0] dx_prod,dy_prod;
 
-    wire signed [24:0] dx_step = (dx_prod + 43'sd32768) >>> 16;
-    wire signed [24:0] dy_step = (dy_prod + 43'sd32768) >>> 16;
+    reg signed [24:0] dx_step,dy_step;
 
     wire signed [24:0] base_x  = clip_p0 ? {{1{px0[23]}}, px0} : {{1{px1[23]}}, px1};
     wire signed [24:0] base_y  = clip_p0 ? {{1{py0[23]}}, py0} : {{1{py1[23]}}, py1};
-    wire signed [24:0] new_x25 = base_x + dx_step;
-    wire signed [24:0] new_y25 = base_y + dy_step;
+    wire signed [24:0] new_x25 = base_x_saved + dx_step;
+    wire signed [24:0] new_y25 = base_y_saved + dy_step;
 
     wire signed [23:0] new_x = (new_x25 > 25'sd8388607)  ?  24'sd8388607 :
                                (new_x25 < -25'sd8388608) ? -24'sd8388608 :
@@ -96,9 +92,9 @@ module clipper #(
     wire signed [23:0] new_z = clip_is_near ? -D_NEAR : -D_FAR;
 
     // Restoring division next step
-    wire [40:0] rem_shifted = {div_rem[39:0], div_num_shift[40]};
-    wire [40:0] den_ext     = {16'd0, div_den};
-    wire        div_ge      = (rem_shifted >= den_ext);
+    wire [25:0] rem_shifted = {div_rem, div_num_shift[40]};
+    wire [26:0] div_diff = {1'b0,rem_shifted}-{2'b0,div_den};
+    wire div_ge = !div_diff[26];
 
     reg [24:0] num_abs;
     reg [24:0] den_abs;
@@ -120,6 +116,8 @@ module clipper #(
             div_num_shift <= 41'd0;
             div_quot      <= 17'd0;
             div_cnt       <= 6'd0;
+            dx_saved<=0;dy_saved<=0;base_x_saved<=0;base_y_saved<=0;
+            dx_prod<=0;dy_prod<=0;dx_step<=0;dy_step<=0;
         end else begin
             case (state)
                 S_IDLE: begin
@@ -214,21 +212,32 @@ module clipper #(
                     // 41-iteration restoring unsigned division: (num_abs << 16) / den_abs
                     // Since num_abs <= den_abs, quotient is in [0, 65536].
                     if (div_ge) begin
-                        div_rem  <= rem_shifted - den_ext;
+                        div_rem  <= div_diff[24:0];
                         div_quot <= {div_quot[15:0], 1'b1};
                     end else begin
-                        div_rem  <= rem_shifted;
+                        div_rem  <= rem_shifted[24:0];
                         div_quot <= {div_quot[15:0], 1'b0};
                     end
                     div_num_shift <= {div_num_shift[39:0], 1'b0};
 
                     if (div_cnt == 6'd40) begin
-                        state <= S_INTERP;
+                        state <= S_DIFF;
                     end else begin
                         div_cnt <= div_cnt + 6'd1;
                     end
                 end
 
+                S_DIFF:begin
+                    dx_saved<=dx_seg;dy_saved<=dy_seg;
+                    base_x_saved<=base_x;base_y_saved<=base_y;state<=S_MUL;
+                end
+                S_MUL:begin
+                    dx_prod<=dx_saved*t_signed;dy_prod<=dy_saved*t_signed;state<=S_STEP;
+                end
+                S_STEP:begin
+                    dx_step<=(dx_prod+43'sd32768)>>>16;
+                    dy_step<=(dy_prod+43'sd32768)>>>16;state<=S_INTERP;
+                end
                 S_INTERP: begin
                     if (clip_p0) begin
                         px0 <= new_x;

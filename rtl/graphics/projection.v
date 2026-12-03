@@ -34,7 +34,7 @@ module projection #(
     output reg                div_zero_err
 );
 
-    localparam [1:0] S_IDLE = 2'd0;
+    localparam [2:0] S_IDLE = 3'd0;
     localparam [1:0] S_DIV  = 2'd1;
     localparam [1:0] S_PACK = 2'd2;
     localparam [1:0] S_OUT  = 2'd3;
@@ -50,16 +50,17 @@ module projection #(
     localparam signed [40:0] S24_MAX =  41'sd8388607;
     localparam signed [40:0] S24_MIN = -41'sd8388608;
 
-    reg [1:0]  state;
+    localparam [2:0] S_PREP=3'd4,S_SIGN=3'd5;
+    reg [2:0]  state;
+    reg [23:0] abs_x_r,abs_y_r;
     reg [5:0]  div_cnt;
 
     reg        sign_x, sign_y;
     reg [24:0] den_d;
 
     // 40-bit restoring dividers for X, Y, and Q
-    reg [39:0] rem_x, num_x, quot_x;
-    reg [39:0] rem_y, num_y, quot_y;
-    reg [39:0] rem_q, num_q, quot_q;
+    reg [24:0] rem_x,rem_y,rem_q;
+    reg [39:0] num_x, quot_x, num_y, quot_y, num_q, quot_q;
 
     assign in_ready = (state == S_IDLE);
 
@@ -72,24 +73,26 @@ module projection #(
     wire [23:0]        y_abs  = cy[23] ? (~cy + 24'd1) : cy;
 
     // 24-bit * 16-bit = 40-bit unsigned numerators
-    wire [39:0]        x_num0 = x_abs * F_Q8;
-    wire [39:0]        y_num0 = y_abs * F_Q8;
+    wire [39:0]        x_num0 = abs_x_r * F_Q8;
+    wire [39:0]        y_num0 = abs_y_r * F_Q8;
 
     // Combinational divider step signals
-    wire [39:0] den_ext = {15'd0, den_d};
+    wire [25:0] den_ext = {1'b0, den_d};
 
-    wire [39:0] rx_sh = {rem_x[38:0], num_x[39]};
-    wire        gx    = (rx_sh >= den_ext);
+    wire [25:0] rx_sh = {rem_x, num_x[39]};
+    wire [26:0] diff_x={1'b0,rx_sh}-{1'b0,den_ext};
+    wire gx=!diff_x[26];
 
-    wire [39:0] ry_sh = {rem_y[38:0], num_y[39]};
-    wire        gy    = (ry_sh >= den_ext);
+    wire [25:0] ry_sh = {rem_y, num_y[39]};
+    wire [26:0] diff_y={1'b0,ry_sh}-{1'b0,den_ext};
+    wire gy=!diff_y[26];
 
-    wire [39:0] rq_sh = {rem_q[38:0], num_q[39]};
-    wire        gq    = (rq_sh >= den_ext);
+    wire [25:0] rq_sh = {rem_q, num_q[39]};
+    wire [26:0] diff_q={1'b0,rq_sh}-{1'b0,den_ext};
+    wire gq=!diff_q[26];
 
     // Final signed screen coordinate assembly
-    wire signed [40:0] qx_signed = sign_x ? -$signed({1'b0, quot_x}) : $signed({1'b0, quot_x});
-    wire signed [40:0] qy_signed = sign_y ? -$signed({1'b0, quot_y}) : $signed({1'b0, quot_y});
+    reg signed [40:0] qx_signed,qy_signed;
 
     wire signed [40:0] sx_full = CX_CENTER_Q8 + qx_signed;
     wire signed [40:0] sy_full = CY_CENTER_Q8 - qy_signed; // Screen Y points down
@@ -112,6 +115,7 @@ module projection #(
             inv_z_q      <= 16'd0;
             div_zero_err <= 1'b0;
             div_cnt      <= 6'd0;
+            abs_x_r<=0;abs_y_r<=0;qx_signed<=0;qy_signed<=0;
             sign_x       <= 1'b0;
             sign_y       <= 1'b0;
             den_d        <= 25'd1;
@@ -134,35 +138,41 @@ module projection #(
                             sign_x  <= cx[23];
                             sign_y  <= cy[23];
                             den_d   <= d_abs;
-                            rem_x   <= 40'd0; num_x <= x_num0; quot_x <= 40'd0;
-                            rem_y   <= 40'd0; num_y <= y_num0; quot_y <= 40'd0;
-                            rem_q   <= 40'd0; num_q <= Q_NUM_CONST; quot_q <= 40'd0;
-                            div_cnt <= 6'd0;
-                            state   <= S_DIV;
+                            abs_x_r<=x_abs;abs_y_r<=y_abs;
+                            state<=S_PREP;
                         end
                     end
                 end
 
+                S_PREP:begin
+                    rem_x<=0;num_x<=x_num0;quot_x<=0;
+                    rem_y<=0;num_y<=y_num0;quot_y<=0;
+                    rem_q<=0;num_q<=Q_NUM_CONST;quot_q<=0;div_cnt<=0;state<=S_DIV;
+                end
                 S_DIV: begin
-                    rem_x  <= gx ? (rx_sh - den_ext) : rx_sh;
+                    rem_x  <= gx ? diff_x[24:0] : rx_sh[24:0];
                     quot_x <= {quot_x[38:0], gx};
                     num_x  <= {num_x[38:0], 1'b0};
 
-                    rem_y  <= gy ? (ry_sh - den_ext) : ry_sh;
+                    rem_y  <= gy ? diff_y[24:0] : ry_sh[24:0];
                     quot_y <= {quot_y[38:0], gy};
                     num_y  <= {num_y[38:0], 1'b0};
 
-                    rem_q  <= gq ? (rq_sh - den_ext) : rq_sh;
+                    rem_q  <= gq ? diff_q[24:0] : rq_sh[24:0];
                     quot_q <= {quot_q[38:0], gq};
                     num_q  <= {num_q[38:0], 1'b0};
 
                     if (div_cnt == 6'd39) begin
-                        state <= S_PACK;
+                        state <= S_SIGN;
                     end else begin
                         div_cnt <= div_cnt + 6'd1;
                     end
                 end
 
+                S_SIGN:begin
+                    qx_signed<=sign_x?-$signed({1'b0,quot_x}):$signed({1'b0,quot_x});
+                    qy_signed<=sign_y?-$signed({1'b0,quot_y}):$signed({1'b0,quot_y});state<=S_PACK;
+                end
                 S_PACK: begin
                     sx_q8     <= sx_sat;
                     sy_q8     <= sy_sat;

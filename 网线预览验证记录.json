@@ -1,0 +1,38 @@
+{
+  "checkpoint": "最初网线线框预览基线；当前版本另见本地整改验证记录.json",
+  "scope": "2026-12-03 的 FPGA 网线传输历史验证快照；源码于 2026-12-04 按授权提交",
+  "date": "2026-12-03",
+  "board": "Nexys A7-100T / xc7a100tcsg324-1",
+  "bit_sha256": "DF3C3077F44CFF464DA0BB6C5578E54BB66E4F58BDCC39C981D6462D56835737",
+  "timing": {"WNS_ns": 0.426, "WHS_ns": 0.032, "TNS_ns": 0, "THS_ns": 0},
+  "hardware_load": {"DONE": 1, "CRC_ERROR": 0, "flash_written": false},
+  "ethernet_link": "Realtek PCIe GbE physical adapter, 100 Mbps Up",
+  "board_ip": "169.254.42.42",
+  "board_mac": "02:53:47:50:55:01",
+  "transport": "ARP + IPv4 UDP unicast request/reply, RGB444 per-line datagrams",
+  "resolution": [320, 240],
+  "live_test": {
+    "headless_complete_frames": 120,
+    "headless_receive_fps": 59.525989046834795,
+    "invalid_packets": 0,
+    "initial_incomplete_frame_discarded": 1,
+    "headless_capture": "captures/fpga_20261203_172141_002553.png",
+    "gui_saved_frame_sequence": 9897,
+    "gui_saved_receive_fps": 59.566404627871314,
+    "gui_saved_received_at": "2026-12-03 17:23:44",
+    "gui_incomplete_frames": 1,
+    "gui_invalid_packets": 0,
+    "native_gui_visually_checked": true
+  },
+  "tests_passed": [
+    "tb_ethernet_video: ARP, reject bad FCS, VIEW lease, RGB444, IPv4 checksum, Ethernet CRC",
+    "tb_ethernet_video_full: 240 complete rows at actual 320x240 scan cadence with no bank overrun",
+    "tb_usb_frame_preview: original USB capture regression",
+    "tb_system_top: actual clocks, three VGA swaps, sensors, game/pause, BLE UART HELLO, TWIN",
+    "ethernet_preview.py --self-test: reordering, duplicates, incomplete/stale packets, sequence wrap, pixel conversion"
+  ],
+  "network_settings_changed": false,
+  "github_uploaded": false,
+  "rendering_and_control_improvements": "still pending at this network checkpoint",
+  "backup": "build/ethernet-working/source.zip and system_top.bit"
+}

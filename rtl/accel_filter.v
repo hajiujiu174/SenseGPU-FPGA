@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module accel_filter (
+module accel_filter #(parameter integer SHIFT=3)(
     input wire clk_sys, rst, clear, sample,
     input wire signed [15:0] x, y, z,
     output reg update,
@@ -15,7 +15,7 @@ module accel_filter (
         begin
             target = {current[15], current, 8'b0};
             delta = target - old;
-            step = old + ((delta + (delta < 0 ? 25'sd3 : 25'sd4)) >>> 3);
+            step = old + ((delta + (delta < 0 ? (25'sd1<<(SHIFT-1))-1 : (25'sd1<<(SHIFT-1)))) >>> SHIFT);
         end
     endfunction
     function signed [15:0] rounded;

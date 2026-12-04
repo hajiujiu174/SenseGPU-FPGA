@@ -13,7 +13,8 @@
 //   Uses three parallel bit-serial unsigned restoring dividers (40 cycles).
 // ============================================================================
 module projection #(
-    parameter signed [23:0] D_NEAR = 24'sd4096 // 1.0 in 2^-12 units
+    parameter signed [23:0] D_NEAR = 24'sd4096, // 1.0 in 2^-12 units
+    parameter integer FOCAL_PIXELS = 160
 ) (
     input  wire               clk_sys,
     input  wire               rst,
@@ -40,7 +41,7 @@ module projection #(
     localparam [1:0] S_OUT  = 2'd3;
 
     // f * 256 = 160 * 256 = 40960
-    localparam [15:0] F_Q8 = 16'd40960;
+    localparam [16:0] F_Q8 = FOCAL_PIXELS * 256;
     // Screen center in Q8: (160*256, 120*256)
     localparam signed [40:0] CX_CENTER_Q8 = 41'sd40960;
     localparam signed [40:0] CY_CENTER_Q8 = 41'sd30720;

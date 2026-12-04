@@ -18,12 +18,13 @@ module tb_system_top;
  reg [7:0] received[0:255];integer count=0,frames=0;reg old_front=0,prior_blank=0;
  always @(posedge dut.clk_sys)if(!dut.rst)begin
   if(dut.wr_valid&&dut.wr_ready && (dut.back_page==dut.front_page||dut.wr_addr>76799))$fatal(1,"invalid framebuffer ownership/address");
+  if(dut.aa_write && (dut.back_page==dut.front_page || dut.swap_pending || dut.aa_addr>76799))$fatal(1,"AA wrote outside its owned back page");
   if(byte_error)$fatal(1,"UART framing in system");
   if(byte_valid)begin received[count]=byte_data;count=count+1;end
  end
  always @(posedge dut.clk_pix)begin
   if(!dut.rst_pix)begin
-   if(dut.front_page!=old_front)begin if(!prior_blank)$fatal(1,"page swapped outside vblank pulse");frames=frames+1;end
+   if(dut.front_page!=old_front)begin if(!prior_blank)$fatal(1,"page swapped outside vblank pulse");frames=frames+1;$display("SYSTEM_FRAME %d at %t",frames,$time);end
    if($isunknown({r,g,b,hs,vs}))$fatal(1,"unknown VGA output");
   end
   old_front=dut.front_page;prior_blank=dut.vblank_start;

@@ -13,6 +13,8 @@ module tb_game_engine;
     dx=tx-x;dy=ty-y;ux=dx*2-(x-lastx)*48;uy=dy*2-(y-lasty)*48;
     lastx=x;lasty=y;gx=ux>2048?2048:ux< -2048?-2048:ux;gy=uy>2048?2048:uy< -2048?-2048:uy;
     step;
+    // Goal dwell can complete before the feedback driver settles on its exact waypoint.
+    if(state==3 && tx>12288 && ty>12288)disable drive;
     if(dx<256 && dx> -256 && dy<256 && dy> -256 && dut.vx<8 && dut.vx> -8 && dut.vy<8 && dut.vy> -8)disable drive;
    end
    $fatal(1,"unreachable waypoint %d %d actual %d %d",tx,ty,x,y);

@@ -5,11 +5,15 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  inout wire HYGRO_SCL,HYGRO_SDA,TMP_SCL,TMP_SDA,
  input wire BLE_RXD,BLE_RTS_N,output wire BLE_TXD,BLE_CTS_N,BLE_RESET_N,BLE_CONFIG_N,
  input wire UART_TXD_IN,output wire UART_RXD_OUT,
+ input wire ETH_CRSDV,ETH_RXERR,input wire [1:0] ETH_RXD,
+ output wire ETH_REFCLK,ETH_RSTN,ETH_MDC,output wire [1:0] ETH_TXD,output wire ETH_TXEN,inout wire ETH_MDIO,
  output wire [3:0] VGA_R,VGA_G,VGA_B,output wire VGA_HS,VGA_VS,
  output wire [15:0] LED,output wire [7:0] AN,output wire CA,CB,CC,CD,CE,CF,CG,DP
 );
- wire clk_sys,clk_pix,locked,rst,rst_pix;
- clock_reset u_clock(.clk100(CLK100MHZ),.reset_n(CPU_RESETN),.clk_sys(clk_sys),.clk_pix(clk_pix),.locked(locked),.rst(rst),.rst_pix(rst_pix));
+ wire clk_sys,clk_pix,locked,rst,rst_pix,clk_eth,rst_eth;
+ clock_reset u_clock(.clk100(CLK100MHZ),.reset_n(CPU_RESETN),.clk_sys(clk_sys),.clk_pix(clk_pix),.locked(locked),.rst(rst),.rst_pix(rst_pix),.clk_eth(clk_eth),.rst_eth(rst_eth));
+ ODDR #(.DDR_CLK_EDGE("SAME_EDGE")) ethernet_clock_out(.C(clk_eth),.CE(1'b1),.D1(1'b1),.D2(1'b0),.R(1'b0),.S(1'b0),.Q(ETH_REFCLK));
+ assign ETH_MDC=1'b0;assign ETH_MDIO=1'bz;
  reg [31:0] ms_div,ms;reg [3:0] ticks;reg ms_tick,tick;
  always @(posedge clk_sys)begin
   if(rst)begin ms_div<=0;ms<=0;ticks<=0;ms_tick<=0;tick<=0;end
@@ -26,7 +30,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  wire signed [15:0] remote_th,remote_tc;wire [15:0] remote_rh,remote_rc;
  reg local_cfg_write;reg signed [15:0] local_th,local_tc;reg [15:0] local_rh,local_rc;
  wire [1:0] edit_parameter;
- sense_a #(.CLK_HZ(CLK_HZ),.SPI_HALF(CLK_HZ>=6000000?CLK_HZ/2000000:3),.I2C_QUARTER(CLK_HZ>=2000000?CLK_HZ/400000:5)) sensors(.clk_sys(clk_sys),.rst(rst),.calibrate(calibrate),
+ sense_a #(.CLK_HZ(CLK_HZ),.RESPONSIVE(1),.SPI_HALF(CLK_HZ>=6000000?CLK_HZ/2000000:3),.I2C_QUARTER(CLK_HZ>=2000000?CLK_HZ/400000:5)) sensors(.clk_sys(clk_sys),.rst(rst),.calibrate(calibrate),
  .acl_miso(ACL_MISO),.acl_cs_n(ACL_CSN),.acl_sclk(ACL_SCLK),.acl_mosi(ACL_MOSI),
  .hygro_scl(HYGRO_SCL),.hygro_sda(HYGRO_SDA),.board_scl(TMP_SCL),.board_sda(TMP_SDA),
  .cfg_write(local_cfg_write||remote_cfg_write),.cfg_temp_high(local_cfg_write?local_th:remote_th),.cfg_temp_clear(local_cfg_write?local_tc:remote_tc),
@@ -69,16 +73,21 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  wire [9:0] x,y;wire de,hs,vs,vblank_start;
  vga_timing scan(.clk_pix(clk_pix),.rst_pix(rst_pix),.x(x),.y(y),.de(de),.hs(hs),.vs(vs),.vblank_start(vblank_start));
  wire renderer_busy,render_done,swap_pending,back_page,front_page,swap_done,wr_valid,wr_ready,oob;
+ wire core_busy,core_done,aa_busy,aa_write;wire [16:0] aa_addr;wire [15:0] aa_data,aa_read_data;
+ assign renderer_busy=core_busy||aa_busy;
+ edge_smooth antialias(.clk_sys(clk_sys),.rst(rst||scene_abort),.start(core_done),.busy(aa_busy),.done(render_done),
+ .write_pixel(aa_write),.memory_addr(aa_addr),.memory_data(aa_data),.read_data(aa_read_data));
  wire [31:0] swaps;wire [16:0] wr_addr,rd_addr;wire [15:0] wr_data,rd_data;
  reg frame_start;
  // One-cycle launch pulse; do not relaunch during the render_done-to-pending handoff.
- always @(posedge clk_sys)if(rst)frame_start<=0;else frame_start<=!frame_start && !renderer_busy && !swap_pending && !render_done && !scene_abort;
- scene_renderer renderer(.clk_sys(clk_sys),.rst(rst),.frame_start(frame_start),.scene_abort(scene_abort),.mode(mode),.roll(roll),.pitch(pitch),
- .view_yaw_cdeg(view_yaw),.view_pitch_cdeg(view_pitch),.scene_ball_x(ball_x),.scene_ball_y(ball_y),.busy(renderer_busy),.render_done(render_done),
+ always @(posedge clk_sys)if(rst)frame_start<=0;else frame_start<=!frame_start && !renderer_busy && !core_done && !swap_pending && !render_done && !scene_abort;
+ scene_renderer #(.SOLID(1)) renderer(.clk_sys(clk_sys),.rst(rst),.frame_start(frame_start),.scene_abort(scene_abort),.mode(mode),.roll(roll),.pitch(pitch),
+ .view_yaw_cdeg(view_yaw),.view_pitch_cdeg(view_pitch),.scene_ball_x(ball_x),.scene_ball_y(ball_y),.busy(core_busy),.render_done(core_done),
  .pix_valid(wr_valid),.pix_ready(wr_ready),.pix_addr(wr_addr),.pix_color(wr_data));
  page_swap pages(.clk_sys(clk_sys),.rst_sys(rst),.render_done_sys(render_done),.back_page_sys(back_page),.swap_pending_sys(swap_pending),.swap_done_sys(swap_done),.swap_count_sys(swaps),
  .clk_pix(clk_pix),.rst_pix(rst_pix),.vblank_pix(vblank_start),.front_page_pix(front_page));
- framebuffer buffer(.clk_sys(clk_sys),.rst_sys(rst),.back_page(back_page),.swap_pending(swap_pending),.wr_valid(wr_valid),.wr_ready(wr_ready),.wr_addr(wr_addr),.wr_data(wr_data),.oob_err(oob),
+ framebuffer #(.VGA444_ONLY(1),.POSTFILTER(1)) buffer(.clk_sys(clk_sys),.rst_sys(rst),.back_page(back_page),.swap_pending(swap_pending),.wr_valid(wr_valid),.wr_ready(wr_ready),.wr_addr(wr_addr),.wr_data(wr_data),.oob_err(oob),
+ .aa_active(aa_busy),.aa_write(aa_write),.aa_addr(aa_addr),.aa_data(aa_data),.aa_read_data(aa_read_data),
  .clk_pix(clk_pix),.front_page(front_page),.rd_addr(rd_addr),.rd_data(rd_data));
  wire [9:0] hx,hy;wire hde,hhs,hvs;wire [15:0] base_rgb,hud_rgb;wire out_de;
  pixel_fetch fetch(.clk_pix(clk_pix),.rst_pix(rst_pix),.x(x),.y(y),.de(de),.hs(hs),.vs(vs),.front_page(front_page),.rd_data(rd_data),.rd_addr(rd_addr),
@@ -92,6 +101,19 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  .clk_pix(clk_pix),.rst_pix(rst_pix),.vblank_start(vblank_start),.hud_x(hx),.hud_y(hy),.hud_base_rgb(base_rgb),.hud_de(hde),.hud_hs(hhs),.hud_vs(hvs),
  .hud_rgb(hud_rgb),.hud_de_o(out_de),.hud_hs_o(VGA_HS),.hud_vs_o(VGA_VS));
  assign VGA_R=out_de?hud_rgb[15:12]:4'd0;assign VGA_G=out_de?hud_rgb[10:7]:4'd0;assign VGA_B=out_de?hud_rgb[4:1]:4'd0;
+ // Match the HUD output register: these coordinates describe the final VGA RGB.
+ reg [9:0] preview_x,preview_y;
+ always @(posedge clk_pix)if(rst_pix)begin preview_x<=0;preview_y<=0;end else begin preview_x<=hx;preview_y<=hy;end
+ wire preview_txd,preview_busy;
+ usb_frame_preview preview(.clk_sys(clk_sys),.rst_sys(rst),.clk_pix(clk_pix),.rst_pix(rst_pix),.enable(!sw[15]),
+  .usb_rxd(UART_TXD_IN),.usb_txd(preview_txd),.busy(preview_busy),.pixel_de(out_de),
+  .pixel_x(preview_x),.pixel_y(preview_y),.pixel_rgb({VGA_R,VGA_G,VGA_B}));
+ wire [31:0] ethernet_dropped_lines,ethernet_sent_lines;
+ wire ethernet_peer;
+ ethernet_video network_preview(.clk_eth(clk_eth),.rst_eth(rst_eth),.phy_reset_n(ETH_RSTN),
+  .rmii_crs_dv(ETH_CRSDV),.rmii_rxerr(ETH_RXERR),.rmii_rxd(ETH_RXD),.rmii_tx_en(ETH_TXEN),.rmii_txd(ETH_TXD),
+  .clk_pix(clk_pix),.rst_pix(rst_pix),.pixel_de(out_de),.pixel_x(preview_x),.pixel_y(preview_y),.pixel_rgb({VGA_R,VGA_G,VGA_B}),
+  .peer_active(ethernet_peer),.dropped_lines(ethernet_dropped_lines),.sent_lines(ethernet_sent_lines));
  wire rx_valid,rx_ready,tx_valid,tx_ready,link_error;wire [7:0] rx_byte,tx_byte;wire ble_tx;
  wire [31:0] overflows,protocol_errors,dropped_results,dropped_events;wire online;
  (* ASYNC_REG="TRUE" *) reg [1:0] rts_sync;
@@ -99,7 +121,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  ble_link link(.clk_sys(clk_sys),.rst(rst||sw[15]),.rxd(BLE_RXD),.tx_allowed(!sw[14]||!rts_sync[1]),.txd(ble_tx),
  .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_byte(rx_byte),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_byte(tx_byte),.link_error(link_error),.overflow_count(overflows));
  // SW15 is a raw USB-UART console for RN4871 setup; business parser is reset there.
- assign BLE_TXD=sw[15]?UART_TXD_IN:ble_tx;assign UART_RXD_OUT=BLE_RXD;assign BLE_CTS_N=1'b0;
+ assign BLE_TXD=sw[15]?UART_TXD_IN:ble_tx;assign UART_RXD_OUT=sw[15]?BLE_RXD:preview_txd;assign BLE_CTS_N=1'b0;
  assign BLE_RESET_N=!rst;assign BLE_CONFIG_N=1'b1;
  wire req_valid,req_ready,rsp_valid,rsp_ready;wire [7:0] req_type,req_seq,req_len,rsp_type,rsp_seq,rsp_len;wire [383:0] req_payload,rsp_payload;
  ble_protocol protocol(.clk_sys(clk_sys),.rst(rst||sw[15]),.ms_tick(ms_tick),.link_error(link_error),.rx_valid(rx_valid),.rx_ready(rx_ready),.rx_byte(rx_byte),

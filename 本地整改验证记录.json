@@ -1,0 +1,186 @@
+{
+  "scope": "FPGA 手持显示自适应平滑、完整倾角、外围空气墙、实体渲染及网线预览",
+  "date": "2026-12-04",
+  "board": "Nexys A7-100T / xc7a100tcsg324-1",
+  "firmware": {
+    "bit": "build\\system\\system_top.bit",
+    "sha256": "C8BC90A42F51DED93654331C5EFC93E34F8B23C531F6E10D3C2EA05DFAF3AF12",
+    "timing": {
+      "WNS_ns": 0.203,
+      "TNS_ns": 0.0,
+      "WHS_ns": 0.013,
+      "THS_ns": 0.0
+    },
+    "utilization": {
+      "LUT": 14551,
+      "FF": 15250,
+      "RAMB36": 130,
+      "RAMB18": 1,
+      "DSP": 69
+    },
+    "build_log": "build/system/handheld-build.log",
+    "load_log": "build/system/handheld-load.log",
+    "DONE": 1,
+    "CRC_ERROR": 0,
+    "flash_written": false,
+    "synthesis_checkpoint": "build/system/system_synth.dcp",
+    "routed_checkpoint_available": false,
+    "build_recovery": "Resume saved synthesis; routed DCP serialization crashes Vivado, so generate checked bitstream directly"
+  },
+  "tests": [
+    {
+      "log": "build/improved-all-sim-console.log",
+      "passed_suites": 51
+    },
+    {
+      "log": "build/tilt-aa-sim-console.log",
+      "passed_suites": 4
+    },
+    {
+      "log": "build/tilt-aa-system-console.log",
+      "passed_suites": 3
+    },
+    {
+      "log": "build/scene-aa-sim-console.log",
+      "passed_suites": 1
+    },
+    {
+      "log": "build/visual-stable-final-console.log",
+      "passed_suites": 4
+    },
+    {
+      "log": "build/visual-noise-scene-console.log",
+      "passed_suites": 1
+    },
+    {
+      "log": "build/full-tilt-sim-console.log",
+      "passed_suites": 11
+    }
+  ],
+  "current_regressions": [
+    {
+      "log": "build/handheld-pipeline-sim-console.log",
+      "passed_suites": 8
+    },
+    {
+      "log": "build/handheld-atomic-sim-console.log",
+      "passed_suites": 1
+    }
+  ],
+  "performance": {
+    "postfilter_cycles": 380653,
+    "postfilter_ms": 3.80653,
+    "scene_plus_filter_ms": [
+      6.726225,
+      6.713245,
+      6.806655
+    ],
+    "network_link": "100 Mbps",
+    "latest_saved_capture": {
+      "width": 320,
+      "height": 240,
+      "sequence": 3329,
+      "transport": "Ethernet UDP / RMII 100 Mbps",
+      "wire_bytes": 156960,
+      "incomplete_frames": 1,
+      "invalid_packets": 0,
+      "receive_fps": 59.51725107526147,
+      "source": "FPGA final VGA RGB444, sampled every 2x2 pixels",
+      "received_at": "2026-12-04 18:50:39"
+    },
+    "latest_saved_capture_metadata": "captures\\fpga_20261204_185039_003329.json"
+  },
+  "physical_observations": {
+    "first_solid_WIN_seconds": 16.98,
+    "follow_and_AA_WIN_seconds": 26.84,
+    "previous_limited_follow_feedback": "改善可以；随动方向和幅度合适",
+    "full_tilt_and_airwalls_acceptance": {
+      "date": "2026-12-04",
+      "method": "用户实机倾斜超过 45°，并持续朝外圈或角落倾斜",
+      "feedback": "跟随正常，小球未越界",
+      "tested_firmware_sha256": "C4D9964925887A93F2C0AF132BDF164949935D4C745C48A2A282EB63C26DC8C7",
+      "result": "前一完整倾角版本 PASS；未单独确认实机 90°、120° 或倒置姿态"
+    },
+    "handheld_smoothing_feedback": "等待用户试用当前手持平滑版本",
+    "static_jitter_scope": "以下静置采样属于前一完整倾角版本，不能替代当前手持效果验收",
+    "static_jitter_before": {
+      "source": "Actual FPGA USB snapshots, rows 48..239 only",
+      "frames": 12,
+      "first": "captures\\jitter_before\\fpga_20261203_182747_000001.png",
+      "last": "captures\\jitter_before\\fpga_20261203_182750_000012.png",
+      "minimum_bright_pixels": 27448,
+      "maximum_bright_pixels": 27527,
+      "median_changed_pixel_fraction": 0.0028971354166666668,
+      "maximum_changed_pixel_fraction": 0.0038899739583333334,
+      "changed_pixel_fractions": [
+        0.0011393229166666667,
+        0.0038899739583333334,
+        0.0038899739583333334,
+        0.0028971354166666668,
+        0.001953125,
+        0.003727213541666667,
+        0.003727213541666667,
+        0.00026041666666666666,
+        0.0023600260416666665,
+        0.0016438802083333333,
+        0.00380859375
+      ],
+      "distinct_geometry_frames": 11
+    },
+    "static_jitter_after": {
+      "source": "Actual FPGA USB snapshots, rows 48..239 only",
+      "frames": 12,
+      "first": "captures\\jitter_after\\fpga_20261204_171509_000001.png",
+      "last": "captures\\jitter_after\\fpga_20261204_171512_000012.png",
+      "minimum_bright_pixels": 27815,
+      "maximum_bright_pixels": 27815,
+      "median_changed_pixel_fraction": 0.0,
+      "maximum_changed_pixel_fraction": 0.0,
+      "changed_pixel_fractions": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distinct_geometry_frames": 1
+    }
+  },
+  "rendering": {
+    "native_resolution": [
+      320,
+      240
+    ],
+    "sphere_vertices": 62,
+    "sphere_triangles": 120,
+    "depth_bits": 16,
+    "edge_filter": "FPGA back-page edge-adaptive postprocess; HUD overlaid afterwards",
+    "pose_hysteresis_degrees": 0.25,
+    "pose_lowpass": {
+      "slow_alpha": 0.125,
+      "fast_alpha": 0.5,
+      "fast_threshold_degrees": 4,
+      "fractional_guard_bits": 4,
+      "physics_path_changed": false,
+      "simulated_5Hz_1degree_tremor_peak_reduction_at_least": 0.5
+    },
+    "game_follow_gain": 1,
+    "game_follow_limit_degrees": null,
+    "full_tilt_validity": true,
+    "arena_center_limit_Q12": 15770,
+    "ball_radius_Q12": 614,
+    "near_plane_scope": "Fixed scene bounds keep vertices within the near/far slab; no general crossing-triangle clipper"
+  },
+  "source_control": {
+    "validation_snapshot_precedes_publication": true,
+    "publication_requested_date": "2026-12-04",
+    "repository": "https://github.com/hajiujiu174/SenseGPU-FPGA",
+    "original_checkout_clean": true
+  }
+}

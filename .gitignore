@@ -21,3 +21,5 @@ xsim.dir/
 clockInfo.txt
 # Local pause notes contain workstation and phone diagnostics.
 docs/C开发暂停记录.md
+tools/_vendor/
+captures/

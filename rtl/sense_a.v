@@ -5,7 +5,9 @@ module sense_a #(
     parameter integer I2C_QUARTER = CLK_HZ/400_000,
     parameter integer MAP_X = -2, MAP_Y = -1, MAP_Z = -3,
     parameter integer CAL_SAMPLES = 100,
-    parameter integer STABLE_SAMPLES = 50
+    parameter integer STABLE_SAMPLES = 50,
+    // Optional interactive path. Default preserves Group A's quasistatic contract.
+    parameter integer RESPONSIVE = 0
 )(
     input wire clk_sys, rst, calibrate,
     input wire acl_miso,
@@ -32,8 +34,11 @@ module sense_a #(
     reg tilt_valid, hold;
     reg [31:0] tilt_age;
     wire clear_motion = !accel_valid || calibrate || cal_busy || cal_done;
-    wire accept_tilt = tilt_done && stable && in_range;
-    wire start_tilt = filtered && stable;
+    wire interactive_ok;
+    reg filtered_d;
+    always @(posedge clk_sys)if(rst || clear_motion)filtered_d<=0;else filtered_d<=filtered;
+    wire accept_tilt = tilt_done && (RESPONSIVE?interactive_ok:stable) && in_range;
+    wire start_tilt = RESPONSIVE?(filtered_d && interactive_ok):(filtered && stable);
     wire [15:0] live_flags;
 
     adxl362_driver #(.SPI_HALF(SPI_HALF), .BOOT_CYCLES(CLK_HZ/20),
@@ -48,14 +53,22 @@ module sense_a #(
         .busy(cal_busy), .calibrated(calibrated), .calibration_done(cal_done),
         .calibration_error(cal_failed), .x(x), .y(y), .z(z));
 
-    accel_filter filter_pipe(.clk_sys(clk_sys), .rst(rst), .clear(clear_motion), .sample(cal_sample),
+    accel_filter #(.SHIFT(RESPONSIVE?2:3)) filter_pipe(.clk_sys(clk_sys), .rst(rst), .clear(clear_motion), .sample(cal_sample),
         .x(x), .y(y), .z(z), .update(filtered), .fx(fx), .fy(fy), .fz(fz));
 
     motion_guard #(.STABLE_SAMPLES(STABLE_SAMPLES)) motion(
         .clk_sys(clk_sys), .rst(rst), .clear(clear_motion), .sample(cal_sample),
         .x(x), .y(y), .z(z), .stable(stable));
+    generate if(RESPONSIVE)begin: responsive_gravity
+        // No consecutive-stillness delay; reject free fall and gross acceleration.
+        motion_guard #(.STABLE_SAMPLES(1),.MAX_DELTA(65535),.MIN_NORM_SQ(8220836),.MAX_NORM_SQ(28353495)) guard(
+            .clk_sys(clk_sys),.rst(rst),.clear(clear_motion),.sample(cal_sample),
+            .x(x),.y(y),.z(z),.stable(interactive_ok));
+    end else begin: strict_gravity
+        assign interactive_ok=1'b0;
+    end endgenerate
 
-    tilt_estimator tilt(.clk_sys(clk_sys), .rst(rst || clear_motion),
+    tilt_estimator #(.FULL_TILT(RESPONSIVE)) tilt(.clk_sys(clk_sys), .rst(rst || clear_motion),
         .in_valid(start_tilt), .in_ready(tilt_ready), .fx(fx), .fy(fy), .fz(fz),
         .out_valid(tilt_done), .out_ready(1'b1), .roll(estimated_roll),
         .pitch(estimated_pitch), .in_range(in_range));
@@ -70,7 +83,7 @@ module sense_a #(
     endfunction
 
     always @(posedge clk_sys) begin
-        if (rst || clear_motion) begin
+        if (rst || clear_motion || (RESPONSIVE && !interactive_ok)) begin
             tilt_roll <= 0; tilt_pitch <= 0; control_x <= 0; control_y <= 0;
             pending_x <= 0; pending_y <= 0;
             tilt_valid <= 0; hold <= 0; tilt_age <= 0;
@@ -88,7 +101,7 @@ module sense_a #(
                 hold <= 0;
                 tilt_age <= 0;
             end else if (tilt_valid) begin
-                if (!stable || (tilt_done && !in_range)) hold <= 1;
+                if ((!RESPONSIVE && !stable) || (tilt_done && !in_range)) hold <= 1;
                 if (tilt_age == CLK_HZ-1) begin
                     tilt_valid <= 0;
                     hold <= 0;

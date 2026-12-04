@@ -1,0 +1,48 @@
+{
+  "checkpoint": "最初 USB 线框预览基线；当前实体、随动和平滑版本另见本地整改验证记录.json",
+  "date": "2026-12-03",
+  "scope": "Historical USB validation snapshot before source publication on 2026-12-04",
+  "base_commit": "c18a3278bf79819f151263c23abd275754f3c85a",
+  "rtl_tests": [
+    "tb_usb_frame_preview PASS",
+    "tb_system_top PASS"
+  ],
+  "host_decoder": "PASS: CRC golden vector, fragmented input, resync, RGB, CRC rejection, consecutive frames",
+  "implementation": {
+    "sys_mhz": 100,
+    "pixel_mhz": 25,
+    "wns_ns": 0.079,
+    "whs_ns": 0.013,
+    "lut": 11380,
+    "ff": 13262,
+    "ramb36": 54,
+    "dsp": 52,
+    "hud_bus_skew_slack_ns": 8.343,
+    "jtag_done": 1,
+    "jtag_crc_error": 0,
+    "bitstream_sha256": "E5B9BE64939AE49CA122B69EFF0B0EFEB34F2956D4A6684798AEAE9A392846A4"
+  },
+  "capture": {
+    "source": "FPGA final VGA RGB444; 2x2 sampling",
+    "width": 320,
+    "height": 240,
+    "baud": 1000000,
+    "crc_valid_frames": 3,
+    "usb_fps_samples": [
+      5.339501525493608,
+      5.283063923491478
+    ]
+  },
+  "gui_observed": [
+    "TWIN static and tilted geometry",
+    "TILT HOLD and OK",
+    "GAME maze/ball/goal; PAUSE time 0.40s",
+    "automatic refresh and PNG saving"
+  ],
+  "limits": [
+    "USB refresh is lower than VGA rate",
+    "VGA analog output/cable/display not tested",
+    "Flash remains blank; JTAG reload needed after power off",
+    "No completed human game claimed"
+  ]
+}

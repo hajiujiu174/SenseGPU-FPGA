@@ -2,11 +2,31 @@
 
 基于 Digilent Nexys A7（Artix-7 XC7A100T）的自主三维图形渲染引擎、双轴倾斜数字孪生（TWIN）与原生三维重力迷宫（GAME）系统。
 
+## 整机优化与实板预览（2026-12-04）
+
+当前顶层启用实体地板/墙体、62 顶点/120 三角形小球、16 位逆深度遮挡、FPGA 边缘平滑和约 59.5 FPS 的网线实板预览。游戏保留低速位移余数，支持完整重力倾角与棋盘随动，外围空气墙阻止小球越界；显示姿态使用自适应平滑抑制手持晃动，球的实时重力控制路径独立。
+
+最新镜像已实板下载，100 MHz 布线余量 WNS +0.203 ns、WHS +0.013 ns，网线采集约 59.5 FPS。当前版本 8 组重点回归及附加姿态流水测试通过；前一完整倾角版本已由用户确认超过 45° 跟随正常、小球未越界。手持平滑版的主观手感仍待用户反馈，不宣称全部物理验收完成。
+
+说明与边界见 [渲染和操控优化](本地渲染与操控整改说明.md)、[机器可读验证记录](本地整改验证记录.json)；[真实 FPGA 采集帧](results/handheld_fpga_20261204.png)和[验证摘要](results/handheld_validation_20261204.txt)随源码保存。完整构建目录、抓图目录和本机依赖缓存不提交。
+
+### 无 VGA 显示器时使用
+
+需要 PowerShell 7、Vivado 2024.2、带 Tk 的 Python 3 及 pyserial 3.5。网线连接开发板 ETHERNET 与电脑有线网口，USB 连接 PROG/UART 并供电。
+
+```powershell
+python -m pip install -r ./tools/requirements-preview.txt
+pwsh -File ./scripts/run-system.ps1 -Action Build
+pwsh -File ./scripts/start-ethernet-preview.ps1 -LoadBoard
+```
+
+Vivado 不在默认路径时，先为 `run-system.ps1` 指定 `-VivadoRoot` 完成 Build/Load，再运行预览脚本。加载只写 FPGA 易失配置，断电后需重新下载。网卡名称不是“以太网”时传入 `-AdapterName`；Python 路径可传入 `-PythonExecutable`。完整操作见 [网线预览说明](网线预览说明.md)，USB 备用方式见 [USB 预览说明](USB预览说明.md)。
+
 ## C 部分：整机集成、游戏与 BLE
 
-整机入口为 `rtl/top/system_top.v`，接入 A 感知/HUD、B 线框/双缓冲/换页，并加入本地模式控制、100 Hz 蛇形迷宫、UART/BLE 协议与数码管。操作、接线、业务帧和复现流程见 [C 部分交接](docs/C部分交接.md)，先后顺序见 [C 方案开发与验收顺序](docs/C方案开发与验收顺序.md)。B 的 P1 光栅/深度仍是独立路径，未接入当前整机。
+整机入口为 `rtl/top/system_top.v`，接入 A 感知/HUD、B 双缓冲/换页和逆深度模块，并加入实体扫描适配、本地模式控制、100 Hz 蛇形迷宫、UART/BLE 协议与数码管。操作、接线、业务帧和复现流程见 [C 部分交接](docs/C部分交接.md)，先后顺序见 [C 方案开发与验收顺序](docs/C方案开发与验收顺序.md)。B 的原线框与 P1 扫描器保留为独立参考路径，整机实体路径使用快速扫描器与 B 的深度测试。
 
-42 项仿真回归通过，整机 100 MHz 布线通过（WNS +0.513 ns、WHS +0.020 ns），JTAG 配置与手机 BLE 业务、标定事件和 10 Hz 遥测已有实测。完整结果、DRC 提示和未验收边界见 [C 整机验收记录](docs/C整机验收记录.md)。
+2026-12-03 线框基线的 42 项回归、布线和手机 BLE 业务实测保留于 [C 整机验收记录](docs/C整机验收记录.md)。其中 WNS +0.513 ns、WHS +0.020 ns 属于旧线框镜像，当前实体版本以本页上方的新记录为准。
 
 ```powershell
 pwsh -File ./scripts/sim-c.ps1 -All
@@ -14,7 +34,7 @@ pwsh -File ./scripts/run-system.ps1 -Action Build
 pwsh -File ./scripts/run-system.ps1 -Action Load
 ```
 
-用户目前暂时没有可用的 VGA 显示器或线缆，整机 TWIN/GAME/HUD 的实物画面待补验；已有彩条现场验收与仿真结果分别记录。
+USB/网线已经采集并显示实板最终数字像素，包括 TWIN、GAME 和 HUD。VGA 模拟电平、显示器兼容性等仍需独立现场验收；数字采集不能代替这些检查。
 
 ### VGA 彩条基线
 
@@ -29,7 +49,7 @@ pwsh -File ./scripts/run-step1-vivado.ps1 -Action Load
 
 `Load` 仅通过JTAG加载，断电后需重新下载。Flash备份与构建产物保留在本地 `build/`，不随源码提交。`EraseAndLoad` 会擦除整片启动Flash，仅用于已获授权的清理操作，正常下载使用 `Load`。
 
-## 当前进度：Group B（三维渲染与图形存储）已完成并仿真通过
+## Group B 模块基线（三维渲染与图形存储）
 
 按三人最新分工（2026-12-02 调整版），Group B 负责三维计算管线、双页帧缓存、跨域换页握手及 P1 实体光栅化与深度测试。所有模块均使用可综合 Verilog-2001 编写，通过 `iverilog -g2005 -Wall` **0 警告编译**与 **10/10 独立自检仿真**。
 
@@ -107,7 +127,7 @@ B 可单独实例化 [rtl/cordic.v](rtl/cordic.v)。`rotate=1` 输入 signed16 �
 ### 阅读代码
 
 - 采集链路从 `adxl362_driver.v` 开始。它检查设备 ID，配置 ±2g、100 Hz，轮询 DATA_READY，再用一次 SPI 事务读出连续六字节。
-- 姿态链路经过 `accel_calib.v`、`accel_filter.v`、`motion_guard.v` 和 `tilt_estimator.v`。默认用连续 50 个样本判定准静态，冻结期限为 1 秒，支持正面朝上且双角在 ±45° 内的显示范围。
+- 姿态链路经过 `accel_calib.v`、`accel_filter.v`、`motion_guard.v` 和 `tilt_estimator.v`。A 默认配置用连续 50 个样本判定准静态，冻结期限为 1 秒，范围为正面朝上、双角 ±45°。当前整机显式启用 `RESPONSIVE=1` 的交互配置，支持完整重力倾角，保留传感器、重力范围和失效检查。
 - 环境链路由两个 I²C 实例并行运行。HYGRO 触发后等待转换再读 4 字节，ADT7420 配置为 16 位连续转换。两个驱动分别重试并报告故障。环境报警默认温度 ≥35°C 或湿度 ≥80%RH，恢复条件是温度 ≤33°C 且湿度 ≤75%RH，进入和退出各需连续三个有效样本。
 - `state_snapshot.v` 用同一组寄存器发布字段。仿真入口 `sim/tb_sense_a.v` 从三路总线模型走到状态输出。独立验收板级顶层在 `board/sense_a_demo.v`，串口发送器沿用本机已有 `demo3` 工程的 `uart_tx.v`。
 

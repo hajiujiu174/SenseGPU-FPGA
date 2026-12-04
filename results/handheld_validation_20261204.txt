@@ -1,0 +1,29 @@
+SenseGPU-FPGA validation snapshot 2026-12-04
+Recorded before GitHub publication; current handheld subjective feedback remains pending.
+
+Bitstream SHA256: C8BC90A42F51DED93654331C5EFC93E34F8B23C531F6E10D3C2EA05DFAF3AF12
+WNS(ns): 0.203; WHS(ns): 0.013
+TNS/THS(ns): 0/0
+DONE: 1; CRC_ERROR: 0
+Ethernet receive FPS: 59.5172510752615
+Incomplete/invalid packets as saved: 1/0
+Render+AA (ms): 6.726225, 6.713245, 6.806655
+
+Current regression log excerpts:
+PASS tb_visual_pose_guard: hand tremor attenuation at zero/nonzero pose, atomic samples, fast steps/reversal, small motion convergence, no overshoot, wrap, full range
+PASS tb_scene_solid: maze, sphere, moving ball, noise guard, snapshot, stalls, abort, TWIN, uncapped one-to-one and inverted game tilt
+PASS tb_scene_renderer: full maze, moving ball, snapshot, backpressure, abort, TWIN
+PASS tb_scene_aa: three actual framebuffer images, two-axis board follow, edge smoothing, page isolation, <16 ms per rendered frame
+PASS tb_game_response: 122 neutral, 140 small tilt, signed symmetry, exact substeps, drag stops
+PASS tb_game_airwalls: sustained maximum diagonal force stays enclosed, no corner escape, reversed input releases ball
+PASS tb_tilt_full: 60/90/120/180 degree attitudes, inverted gravity, pitch singularity, zero-g invalid, backpressure
+PASS tb_system_top: three real VGA swaps, sensors, local game/pause, wire UART HELLO, TWIN mode
+PASS C: 8 suites
+PASS tb_visual_pose_guard: hand tremor attenuation at zero/nonzero pose, atomic samples, fast steps/reversal, small motion convergence, no overshoot, wrap, full range
+
+Local build/load completion:
+PASS_BUILD_SYSTEM
+SYSTEM_DONE=1
+SYSTEM_CRC_ERROR=0
+PASS_SYSTEM_PROGRAMMED
+All user specified timing constraints are met.

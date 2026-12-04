@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module tilt_estimator (
+module tilt_estimator #(parameter integer FULL_TILT=0)(
     input wire clk_sys, rst,
     input wire in_valid,
     output wire in_ready,
@@ -20,6 +20,10 @@ module tilt_estimator (
     wire [15:0] root;
     wire signed [15:0] angle;
     assign in_ready = state == IDLE;
+    function signed [15:0] wrapped_angle;
+        input signed [15:0] value;reg signed [16:0] a;
+        begin a=value;if(a>23040)a=a-46080;if(a< -23040)a=a+46080;wrapped_angle=a[15:0];end
+    endfunction
 
     fixed_sqrt sqrt_unit(.clk_sys(clk_sys), .rst(rst),
         .in_valid(state == ROOT_START), .in_ready(root_ready),
@@ -51,15 +55,20 @@ module tilt_estimator (
             ROOT_WAIT: if (root_valid) begin yz_root <= root; state <= ROLL_START; end
             ROLL_START: if (cordic_ready) state <= ROLL_WAIT;
             ROLL_WAIT: if (cordic_valid) begin
-                roll <= angle;
-                roll_ok <= !bad_angle && angle >= -16'sd5760 && angle <= 16'sd5760;
+                // At a +/-90 degree pitch, roll is indeterminate; choose zero.
+                // The pitch CORDIC still supplies the valid vertical attitude.
+                if(FULL_TILT && y==0 && z==0)begin roll<=0;roll_ok<=1;end
+                else begin
+                    roll <= FULL_TILT?wrapped_angle(angle):angle;
+                    roll_ok <= !bad_angle && (FULL_TILT || (angle >= -16'sd5760 && angle <= 16'sd5760));
+                end
                 state <= PITCH_START;
             end
             PITCH_START: if (cordic_ready) state <= PITCH_WAIT;
             PITCH_WAIT: if (cordic_valid) begin
                 pitch <= angle;
-                in_range <= !bad_angle && roll_ok && z > 0 &&
-                            angle >= -16'sd5760 && angle <= 16'sd5760;
+                in_range <= !bad_angle && roll_ok && (FULL_TILT ||
+                            (z > 0 && angle >= -16'sd5760 && angle <= 16'sd5760));
                 state <= RESULT;
                 out_valid <= 1;
             end

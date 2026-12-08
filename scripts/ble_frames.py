@@ -60,14 +60,21 @@ def decode(stream):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['hello', 'status', 'ping', 'mode', 'game', 'subscribe', 'decode'])
+    parser.add_argument('command', choices=['hello', 'status', 'ping', 'mode', 'game', 'subscribe', 'phone', 'decode'])
     parser.add_argument('value', nargs='?')
     parser.add_argument('--seq', type=int, default=0)
+    parser.add_argument('--x', type=int, default=0, help='Phone X Q12, -4096..4096')
+    parser.add_argument('--y', type=int, default=0, help='Phone Y Q12, -4096..4096')
     args = parser.parse_args()
     if args.command == 'decode':
         print(json.dumps(decode(bytes.fromhex(args.value.replace('-', ''))), ensure_ascii=False, indent=2))
     else:
-        types = dict(hello=1, status=2, ping=0x16, mode=0x10, game=0x13, subscribe=0x15)
+        types = dict(hello=1, status=2, ping=0x16, mode=0x10, game=0x13, subscribe=0x15, phone=0x17)
         data = (struct.pack('<I', int(args.value or 0)) if args.command == 'ping' else
                 bytes([int(args.value)]) if args.command in ('mode', 'game', 'subscribe') else b'')
+        if args.command == 'phone':
+            enabled = int(args.value or 0)
+            if enabled not in (0, 1, 2) or not -4096 <= args.x <= 4096 or not -4096 <= args.y <= 4096:
+                parser.error('phone requires action 0=release/1=sample/2=takeover and axes -4096..4096')
+            data = struct.pack('<Bhh', enabled, args.x, args.y)
         print(frame(types[args.command], args.seq, data).hex().upper())

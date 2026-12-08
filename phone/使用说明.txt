@@ -1,0 +1,71 @@
+SenseGPU 手机陀螺仪控制（Android 1.4）
+
+一、连接
+1. 将 Pmod BLE 接在 Nexys A7 的 JC 双排接口，开发板接好 VGA。
+2. 开发板 SW2 打开，授权手机控制；SW14、SW15 关闭。
+3. 安装 build/phone-app/SenseGPU-controller.apk，打开“SenseGPU 手机控制”。
+4. 允许“附近设备”权限，点击“一键连接”，自动查找唯一的 PmodBLE / RN4871 目标。
+   不再显示周边设备列表；连接成功后记住开发板，下次优先直接连接。
+   有多个开发板候选时不随意选择，请只让目标板广播后重试。
+   若 nRF Connect 正占用模块，先在该 App 中断开。
+5. 看到“会话就绪”以及“远程已授权”后继续。
+6. 连接意外中断后，前台自动重连，最多连续尝试 5 次；“断开”取消自动重连。
+   一次业务应答超时先停止输入并尝试重建会话，再按需要重新连接 GATT。
+   重连后保持暂停，需重新启用手机控制并手动开始。
+
+二、玩小球迷宫
+1. 点击“小球迷宫”。
+2. 手机保持舒服的竖屏握持姿态，点击“启用手机控制”；此时自动归零。
+3. 点击“开始／继续”，左右／前后倾斜手机控制小球。
+4. “当前姿态归零”可随时更换中位；可调整满幅倾角，勾选左右或前后反转。
+   左右方向默认采用已修正的反转设置；两个方向选项会保存，重新打开 App 后继续有效。
+5. “暂停”保留位置，“重开”回到起点后等待再次开始。
+6. “停用手机控制”会暂停并交还开发板倾角输入。
+
+三、其他功能
+支持模式切换、视角旋转和归正、开发板校准。
+历史成绩、重复成绩、其他会话成绩不再弹出通关提示；本次开始后的新通关只提示一次。
+开发板校准应先暂停，并满足板载传感器的有效姿态要求。
+手机归零只改变手机控制中位，与开发板校准独立。
+手机姿态采用 Android GAME_ROTATION_VECTOR（陀螺仪融合姿态），缺失时使用 ROTATION_VECTOR。
+不使用摄像头、麦克风、互联网或云端服务；USB 只用于开发安装，日常控制通过 BLE。
+手机接管时，迷宫旋转和小球运动共同使用手机输入；退出接管后恢复板载姿态。
+
+四、保护逻辑
+手机每约 100 毫秒发送最新倾角，每约 900 毫秒发送心跳。
+状态遥测使用 1 Hz，心跳优先；手机切到后台停用倾角，连接仍尝试维持心跳。
+FPGA 超过 400 毫秒未收到新的有效倾角即暂停；重复缓存帧不续期。
+姿态重新有效不会自动继续，需手动点击“开始／继续”。
+手机切到后台、传感器停更、主动停用、撤销 SW2 授权、本地按键接管、
+退出游戏或新会话都会停止手机控制。链路心跳超过 3 秒失效同样暂停。
+本地按键接管后请在 App 点击停用，再重新启用才能继续使用手机。
+
+五、协议扩展（兼容原 V1）
+新增命令 0x17 PHONE_INPUT，负载 5 字节：action u8、x i16、y i16。
+多字节小端，x/y 为 Q12，范围 -4096..4096。
+action=0 释放，1 更新已接管的输入，2 明确接管并更新；仅 2 可从本地夺回控制。
+action=1/2 仅可在 GAME 模式且 SW2 授权、会话在线时使用。
+CRC、SEQ 去重及 ACK 格式沿用 V1。HELLO 能力位 bit4 表示支持手机姿态。
+STATUS flags bit8 表示手机已接管，bit9 表示手机输入有效；原 bit0..7 不变。
+采用输入复用器，未增加帧缓存、DSP 或外部存储需求；资源与时序以新布线报告为准。
+
+六、源码和构建
+手机源码：phone/src/cn/sensegpu/controller/，Manifest：phone/AndroidManifest.xml。
+构建：pwsh -File phone/build.ps1（Java 17、Android API 35 和 Build Tools 35）。
+可用 -JavaHome、-BuildTools、-AndroidJar 指定本地工具链。
+FPGA 构建：scripts/build-system.tcl；加载：scripts/load-system.tcl。
+仿真：scripts/sim-c.ps1 -Bench tb_phone_control,tb_command_router,tb_mode_controller,tb_game_engine。
+修改前镜像：build/phone-control-backup/system_top_before_phone.bit。
+手机连接与实板验证摘要见 results/phone_validation_20261208.json；完整原始日志保留在本地 build/phone-control-verification/。
+
+七、蓝牙模块断连恢复配置
+2026-12-08 RN4871 Features 从 0000 改为 0080，随后启用硬件流控为 8080。
+SR 的 0x0080 表示模块在 BLE 断开后重启，帮助恢复可连接广播。
+SR 的 0x8000 为 RTS/CTS 硬件流控，FPGA 始终遵守模块 RTS，接收 FIFO 占用达到 64 字节时通过 CTS 暂停模块发送。
+SW14 不再绕过流控。RTS 在 JC1，CTS 在 JC4；需完整插入 JC 双排接口。
+复现时先读 GR，保存原值，将该值与 0x8080 按位或后写入 SR，再 R,1 重启。
+不要覆盖其他已启用的特性位，不需要恢复出厂或清空配对。
+原配置与读回记录保存在本地 build/phone-fix-1.2/module-before.json、module-recovery.json、module-before-flow.json。
+本次已自动完成 3 轮连接/断开/再连接，每轮 12 次精确 PING，应答均通过。
+随后完成流控下 141 秒手机倾角观察，共 1182 条更新，0 CRC 错误、0 超时、0 断连；用户确认迷宫转动且连接稳定。
+App 1.4 另完成实际游戏验收，手机 12.53 秒通关结果与 FPGA VGA WIN 画面及终点位置一致。

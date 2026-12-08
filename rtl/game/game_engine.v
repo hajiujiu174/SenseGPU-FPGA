@@ -24,13 +24,14 @@ module game_engine #(parameter integer CLK_HZ=100000000)(
  level_rom walls(.index(wall),.xmin(xmin),.xmax(xmax),.ymin(ymin),.ymax(ymax));
  wire hit;collision_pipeline collision(.clk_sys(clk_sys),.rst(rst),.x(cx),.y(cy),.xmin(xmin),.xmax(xmax),.ymin(ymin),.ymax(ymax),.hit(hit));
  function signed [5:0] acceleration;
-  input signed [15:0] u;reg [16:0] magnitude;reg signed [5:0] control;
+  input signed [15:0] u;reg signed [5:0] control;
   begin
-   magnitude=u<0?-$signed(u):$signed(u);
-   if(magnitude>=1803)control=8;else if(magnitude>=1563)control=7;
-   else if(magnitude>=1323)control=6;else if(magnitude>=1083)control=5;
-   else if(magnitude>=843)control=4;else if(magnitude>=603)control=3;
-   else if(magnitude>=363)control=2;else if(magnitude>=123)control=1;else control=0;
+   // Compare signed thresholds directly, avoiding the wide absolute-value
+   // carry chain whose unused sum output Vivado 2024.2 failed to route.
+   if(u>=16'sd1803 || u<= -16'sd1803)control=8;else if(u>=16'sd1563 || u<= -16'sd1563)control=7;
+   else if(u>=16'sd1323 || u<= -16'sd1323)control=6;else if(u>=16'sd1083 || u<= -16'sd1083)control=5;
+   else if(u>=16'sd843 || u<= -16'sd843)control=4;else if(u>=16'sd603 || u<= -16'sd603)control=3;
+   else if(u>=16'sd363 || u<= -16'sd363)control=2;else if(u>=16'sd123 || u<= -16'sd123)control=1;else control=0;
    acceleration=u<0?-control:control;
   end
  endfunction

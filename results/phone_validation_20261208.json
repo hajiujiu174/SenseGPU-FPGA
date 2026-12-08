@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-08",
+  "result": "PASS_IMPLEMENTATION_AND_HARDWARE",
+  "board": "Nexys A7-100T / xc7a100tcsg324-1",
+  "phone_app_version": "1.4",
+  "fpga_sha256": "7B7676AB58E0A21A7F7532B4271EDF8A4F5A3A9D3873773A26085C8278AAF9B6",
+  "apk_sha256": "F40CFF302E1462AC3FDF89BB8900ECFBCC6BFF5C75A59A3585C05CF3AD7BCF7E",
+  "setup": {
+    "clock_mhz": 100,
+    "wns_ns": 0.093,
+    "whs_ns": 0.015,
+    "routing_errors": 0,
+    "lut": 14909,
+    "ff": 15331,
+    "ramb36": 130,
+    "ramb18": 1,
+    "dsp": 69
+  },
+  "jtag": {
+    "done": 1,
+    "crc_error": 0,
+    "flash_written": false
+  },
+  "tests": {
+    "phone_control_integration": "PASS",
+    "acceleration_all_65536_values": "PASS",
+    "command_router": "PASS",
+    "mode_controller": "PASS",
+    "game_engine": "PASS",
+    "game_response": "PASS",
+    "game_airwalls": "PASS",
+    "java_frame_parser": "PASS",
+    "real_phone_ble_smoke": "PASS",
+    "real_phone_10_hz_telemetry_crc": "PASS",
+    "phone_gyro_actual_ball_follow": "PASS user confirmed maze tilt and stable connection; digital frames show ball movement and WIN",
+    "ble_hardware_flow": "PASS tb_ble_flow_control, real BLE CRC smoke"
+  },
+  "phone_stream_observation": {
+    "app_version": "1.3",
+    "result": "OBSERVED",
+    "motion_duration_s": 141.333,
+    "motion_samples": 1182,
+    "phone_input_ok_acks": 1186,
+    "heartbeat_echoes": 160,
+    "status_frames": 147,
+    "crc_errors": 0,
+    "unexpected_input_echoes": 0,
+    "timeouts": 0,
+    "retry_messages": 0,
+    "gatt_disconnect_events": 0,
+    "win_popups": 1,
+    "x_range": [
+      -4096,
+      4096
+    ],
+    "y_range": [
+      -3498,
+      4096
+    ]
+  },
+  "direction_fix": "App 1.4 installed; invert_x default true and checked in live UI; direction selection persisted",
+  "final_win_check": "App 1.4 12.53 s matched FPGA VGA GAME:WIN TIME:0012.53s and ball at goal",
+  "limitations": [
+    "Observation duration is a measured run, not an indefinite reliability guarantee",
+    "Board-only tilt false-pause behavior was not separately changed"
+  ]
+}

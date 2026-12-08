@@ -10,6 +10,8 @@ module command_router(
  output reg mode_write,output reg [1:0] requested_mode,
  output reg view_write,output reg signed [15:0] requested_yaw,requested_pitch,
  output reg game_write,output reg [1:0] game_action,output reg calibrate,
+ output reg phone_active,output wire phone_valid,
+ output reg signed [15:0] phone_x,phone_y,
  output reg cfg_write,output reg signed [15:0] cfg_temp_high,cfg_temp_clear,
  output reg [15:0] cfg_rh_high,cfg_rh_clear,input wire cfg_accepted,cfg_rejected,
  output reg [31:0] dropped_results,dropped_events
@@ -25,7 +27,9 @@ module command_router(
  reg [5:0] lookup_chunks[0:7];
  reg [103:0] results[0:3];reg [1:0] rh,rt;reg [2:0] rc;
  reg event_pending;reg [55:0] event_data;reg old_alarm;
- wire [15:0] ble_flags={8'd0,remote_enable,online,sense_flags[5:0]};
+ reg [8:0] phone_age;
+ assign phone_valid=phone_active && phone_age<400 && online && remote_enable;
+ wire [15:0] ble_flags={6'd0,phone_valid,phone_active,remote_enable,online,sense_flags[5:0]};
  // Pipeline degree conversion with matching metadata, keeping each snapshot atomic.
  reg signed [22:0] roll_product,pitch_product;
  reg [119:0] status_meta;
@@ -59,11 +63,13 @@ module command_router(
  endtask
  task ack;input [7:0] code;begin reply(8'h80,8'd2,{368'd0,code,kind});end endtask
  wire signed [15:0] view_yaw=data[15:0],view_pitch=data[31:16];
+ wire signed [15:0] axis_x=data[23:8],axis_y=data[39:24];
  wire signed [15:0] th=data[15:0],tc=data[31:16];wire [15:0] hh=data[47:32],hc=data[63:48];
  always @(posedge clk_sys)begin
   if(rst)begin
    state<=0;kind<=0;seq<=0;len<=0;data<=0;rsp_valid<=0;rsp_type<=0;rsp_seq<=0;rsp_len<=0;rsp_payload<=0;
    online<=0;heartbeat<=0;session<=0;remote_play<=0;lost_remote_pause<=0;rate<=0;async_seq<=0;telemetry_age<=0;cfg_age<=0;
+   phone_active<=0;phone_age<=400;phone_x<=0;phone_y<=0;
    mode_write<=0;requested_mode<=0;view_write<=0;requested_yaw<=0;requested_pitch<=0;game_write<=0;game_action<=0;calibrate<=0;
    cfg_write<=0;cfg_temp_high<=0;cfg_temp_clear<=0;cfg_rh_high<=0;cfg_rh_clear<=0;cache_valid<=0;cache_next<=0;
    rh<=0;rt<=0;rc<=0;event_pending<=0;event_data<=0;old_alarm<=0;dropped_results<=0;dropped_events<=0;
@@ -73,6 +79,10 @@ module command_router(
    mode_write<=0;view_write<=0;game_write<=0;calibrate<=0;cfg_write<=0;lost_remote_pause<=0;old_alarm<=sense_flags[4];
    if(rsp_valid && rsp_ready)rsp_valid<=0;
    if(local_action)remote_play<=0;
+   // Local control and authorization always reclaim the board immediately.
+   if(phone_active && (local_action || !remote_enable || !online || mode!=1))begin
+    phone_active<=0;phone_age<=400;phone_x<=0;phone_y<=0;lost_remote_pause<=1;
+   end
    if(put_result)begin results[rt]<={result_id,8'd1,scene_collisions,scene_time_ms,16'd0};rt<=rt+1'b1;end
    else if(result_valid)dropped_results<=dropped_results+1'b1;
    if(take_result)rh<=rh+1'b1;
@@ -82,8 +92,12 @@ module command_router(
     event_pending<=1;event_data<={ms,ble_flags,event_code};
    end
    if(ms_tick)begin
+    if(phone_active && phone_age<400)begin
+     phone_age<=phone_age+1'b1;
+     if(phone_age==399)begin phone_x<=0;phone_y<=0;lost_remote_pause<=1;end
+    end
     if(online)begin
-     if(heartbeat==2999)begin online<=0;rate<=0;cache_valid<=0;remote_play<=0;if(remote_play)lost_remote_pause<=1;end
+     if(heartbeat==2999)begin online<=0;rate<=0;cache_valid<=0;remote_play<=0;phone_active<=0;phone_age<=400;phone_x<=0;phone_y<=0;if(remote_play || phone_active)lost_remote_pause<=1;end
      else heartbeat<=heartbeat+1'b1;
     end
     if(rate!=0 && telemetry_age<1000)telemetry_age<=telemetry_age+1'b1;
@@ -118,20 +132,30 @@ module command_router(
       else if(online && conflict)begin rsp_valid<=1;rsp_type<=8'h80;rsp_seq<=seq;rsp_len<=2;rsp_payload<={368'd0,8'd1,kind};state<=0;end
       else if(kind==1)begin
        if(len!=0)ack(1);
-       else begin online<=1;heartbeat<=0;session<=session+1'b1;rate<=0;remote_play<=0;cache_valid<=0;reply(8'h84,7,{328'd0,(session+32'd1),16'h000f,8'd1});end
+       else begin online<=1;heartbeat<=0;session<=session+1'b1;rate<=0;remote_play<=0;phone_active<=0;phone_age<=400;phone_x<=0;phone_y<=0;if(phone_active || remote_play)lost_remote_pause<=1;cache_valid<=0;reply(8'h84,7,{328'd0,(session+32'd1),16'h001f,8'd1});end
       end
       else if(!online)ack(3);
       else case(kind)
        8'h02:if(len==0)reply(8'h81,19,{232'd0,status_data});else ack(1);
        8'h16:if(len==4)begin heartbeat<=0;reply(8'h16,4,{352'd0,data[31:0]});end else ack(1);
        8'h15:if(len==1 && (data[7:0]==0 || data[7:0]==1 || data[7:0]==5 || data[7:0]==10))begin rate<=data[7:0];telemetry_age<=0;ack(0);end else ack(1);
-       8'h10,8'h11,8'h12,8'h13,8'h14:begin
+       8'h10,8'h11,8'h12,8'h13,8'h14,8'h17:begin
         if(!remote_enable)ack(3);else if(local_action)ack(2);
         else case(kind)
          8'h10:if(len==1 && data[7:0]<4)begin mode_write<=1;requested_mode<=data[1:0];ack(0);end else ack(1);
          8'h11:if(len!=0)ack(1);else if(!sense_flags[1] || sense_flags[2] || sense_flags[11] || (mode==1 && scene_state==1))ack(2);else begin calibrate<=1;ack(0);end
          8'h12:if(len==4 && view_yaw>=-18000 && view_yaw<=18000 && view_pitch>=-4500 && view_pitch<=4500)begin view_write<=1;requested_yaw<=view_yaw;requested_pitch<=view_pitch;ack(0);end else ack(1);
          8'h13:if(len==1 && data[7:0]<3)begin game_write<=1;game_action<=data[1:0];remote_play<=data[7:0]!=0;ack(0);end else ack(1);
+         // PHONE_INPUT: action 0=release, 1=sample, 2=explicit takeover.
+         // Ordinary samples cannot retake control after a local action/revoke.
+         8'h17:if(len!=5 || data[7:0]>2 || axis_x< -4096 || axis_x>4096 || axis_y< -4096 || axis_y>4096)ack(1);
+          else if((data[7:0]!=0 && mode!=1) || (data[7:0]==1 && !phone_active))ack(2);
+          else begin
+           phone_active<=data[7:0]!=0;phone_age<=data[7:0]!=0?0:400;
+           phone_x<=data[7:0]!=0?axis_x:16'sd0;phone_y<=data[7:0]!=0?axis_y:16'sd0;
+           if(data[7:0]==0 && phone_active)lost_remote_pause<=1;
+           ack(0);
+          end
          8'h14:if(len==8 && th>=-4000 && th<=12500 && tc>=-4000 && tc<th && hh<=10000 && hc<hh)begin cfg_temp_high<=th;cfg_temp_clear<=tc;cfg_rh_high<=hh;cfg_rh_clear<=hc;cfg_write<=1;cfg_age<=0;state<=2;end else ack(1);
          default:ack(1);
         endcase

@@ -28,7 +28,7 @@
 | SW3=OFF，左右键 | 调整手动视角；SW4 选择 pitch，否则 yaw |
 | SW3=ON，上下键 | 选择温度触发/温度恢复/湿度触发/湿度恢复四个参数 |
 | SW3=ON，左右键 | 每次调整 1°C 或 1%RH，经 A 的合法性检查后生效 |
-| SW14 | 可选 RN4871 RTS 流控；默认 OFF，需确认模块设置后再启用 |
+| SW14 | 保留显示开关状态；2026-12-08 修订后不再绕过 RN4871 硬件流控 |
 | SW15 | 原始 USB-UART↔BLE 诊断，暂停业务协议；正常运行必须 OFF |
 
 LED15 表示 SW15，LED14 表示 SW14，**LED13 表示 SW2**。其他 LED 显示状态而非同号开关：LED12 越界、11 协议错误、10 UART 溢出、9 协议在线、8～6 游戏状态，5～0 为 A 的低六位标志。正常 BLE 远程联调应为 LED15 灭、LED14 灭、LED13 亮。
@@ -45,8 +45,8 @@ Pmod BLE 使用 JC **双排**接口。不要只约束上排 UART 后让下排复
 | --- | --- | --- |
 | BLE_TXD | JC2 / F6 | FPGA → 模块 RX |
 | BLE_RXD | JC3 / J2 | FPGA ← 模块 TX |
-| BLE_RTS_N | JC1 / K1 | FPGA 输入，可选低有效流控 |
-| BLE_CTS_N | JC4 / G6 | FPGA 输出，当前固定低 |
+| BLE_RTS_N | JC1 / K1 | FPGA 输入，低有效发送许可，始终参与 UART 握手 |
+| BLE_CTS_N | JC4 / G6 | FPGA 输出，接收 FIFO 达到 64 字节时拉高，预留在途数据空间 |
 | BLE_RESET_N | JC8 / J3 | FPGA 输出，正常运行释放为高 |
 | BLE_CONFIG_N | JC9 / J4 | FPGA 输出，固定高 |
 
@@ -73,11 +73,14 @@ RN4871 诊断时 SW15 打开，115200、8N1；UART 静默至少 100 ms 后发送
 | 14 SET_LIMIT | 温度触发 i16、温度恢复 i16、湿度触发 u16、湿度恢复 u16；单位 0.01；等 A 接受后才 ACK |
 | 15 SUBSCRIBE | u8：0 / 1 / 5 / 10 Hz；遥测不代替心跳 |
 | 16 PING | 4 字节原样回显，并刷新 3 秒心跳 |
+| 17 PHONE_INPUT | action u8、x i16、y i16（Q12，±4096）；0 释放、1 更新、2 明确接管 |
 | 80 ACK | 原请求 TYPE u8、结果 u8：0 OK / 1 BAD / 2 BUSY / 3 DENIED |
 | 82 RESULT | 关卡 u16、用时 u32、碰撞 u16、结果 u8、成绩 ID u32；本实现关卡号 0，结果 1 为胜利 |
 | 83 EVENT | 事件 u8、BLE flags u16、时间 ms u32 |
 
 所有多字节字段小端。STATUS 顺序：ms u32、mode u8、flags u16、roll i16、pitch i16、环境温度 i16、湿度 u16、板温 i16、FPS u16。角度/温湿度/FPS 均为实际值×100。BLE flags 0～5 来自 A，6 为协议在线，7 为远程授权；A 的故障位不直接照搬到 BLE flags。
+
+2026-12-08 手机扩展：HELLO 能力 bit4 表示支持手机姿态；STATUS flags bit8 为手机接管、bit9 为手机输入有效。0x17 的 action=2 仅由显式启用操作发送，普通更新使用 action=1；本地接管、撤销授权或离开 GAME 后普通更新返回 BUSY。新姿态 400 ms 未到达即暂停，缓存重放不能续期；恢复姿态后需手动继续。手机有效时不受板载姿态失效打断。完整 Android 源码、操作和保护说明见 [手机使用说明](../phone/使用说明.txt)。
 
 HELLO 建会话；3 秒未收到新的 PING 则离线、取消订阅并暂停远程发起的游戏。重复请求按 8 项/1 秒缓存去重，同 SEQ 不同内容返回 BAD；重发应保持整个请求一致。配置请求等待 A 的 accepted/rejected，最多 10 ms。成绩队列 4 项，事件槽合并最新事件并统计丢失数。UART RX FIFO 128 字节，错误/溢出使解析器重新寻找帧头。
 

@@ -26,7 +26,8 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  input_control #(.CLK_HZ(CLK_HZ),.DEBOUNCE(DEBOUNCE)) inputs(.clk_sys(clk_sys),.rst(rst),.buttons({BTNR,BTNL,BTND,BTNU,BTNC}),.switches(SW),.press(press),.center_short(center_short),.center_long(center_long),.sw(sw));
  wire a_update;wire [15:0] a_flags;wire signed [15:0] raw_x,raw_y,raw_z,a_roll,a_pitch,a_gx,a_gy,a_temp,a_board;wire [15:0] a_rh;
  wire signed [15:0] temp_high,temp_clear;wire [15:0] rh_high,rh_clear;
- wire calibrate,cfg_accepted,cfg_rejected,remote_cfg_write;
+ wire calibrate,calibrate_candidate,cfg_accepted,cfg_rejected,remote_cfg_write;
+ // Resume can use phone validity; board calibration still needs board pose.
  wire signed [15:0] remote_th,remote_tc;wire [15:0] remote_rh,remote_rc;
  reg local_cfg_write;reg signed [15:0] local_th,local_tc;reg [15:0] local_rh,local_rc;
  wire [1:0] edit_parameter;
@@ -38,6 +39,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  .update(a_update),.flags(a_flags),.raw_x(raw_x),.raw_y(raw_y),.raw_z(raw_z),.roll(a_roll),.pitch(a_pitch),.game_x(a_gx),.game_y(a_gy),
  .env_temp(a_temp),.board_temp(a_board),.env_rh(a_rh),.temp_high(temp_high),.temp_clear(temp_clear),.rh_high(rh_high),.rh_clear(rh_clear));
  reg [15:0] flags;reg signed [15:0] roll,pitch,game_x,game_y,env_temp,board_temp;reg [15:0] env_rh;reg [31:0] sample_id,sample_ms;
+ assign calibrate=calibrate_candidate && flags[1];
  always @(posedge clk_sys)begin
   if(rst)begin flags<=0;roll<=0;pitch<=0;game_x<=0;game_y<=0;env_temp<=0;env_rh<=0;board_temp<=0;sample_id<=0;sample_ms<=0;end
   else begin flags[14:13]<=0;if(a_update)begin flags<=a_flags;roll<=a_roll;pitch<=a_pitch;game_x<=a_gx;game_y<=a_gy;env_temp<=a_temp;env_rh<=a_rh;board_temp<=a_board;sample_id<=sample_id+1'b1;sample_ms<=ms;end end
@@ -46,11 +48,17 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  wire scene_abort,pause_req,resume_req,restart_req;
  wire [2:0] scene_state;wire signed [23:0] ball_x,ball_y;wire [31:0] scene_time,result_id;wire [15:0] collisions,level;wire scene_update,result_valid;
  wire mode_write,view_write,game_write,remote_calibrate,lost_pause;wire [1:0] requested_mode,game_action;wire signed [15:0] requested_yaw,requested_pitch;
+ wire phone_active,phone_valid;wire signed [15:0] phone_x,phone_y;
+ wire game_input_valid=phone_active?phone_valid:flags[1];
+ wire signed [15:0] control_x=phone_active?phone_x:game_x;
+ wire signed [15:0] control_y=phone_active?phone_y:game_y;
+ wire signed [15:0] display_roll=phone_active?-phone_y:roll;
+ wire signed [15:0] display_pitch=phone_active?phone_x:pitch;
  wire local_action=center_short||center_long||(|press);
  mode_controller controls(.clk_sys(clk_sys),.rst(rst),.sw(sw),.press(press),.center_short(center_short),.center_long(center_long),.scene_state(scene_state),
- .pose_valid(flags[1]),.pose_hold(flags[2]),.remote_mode_write(mode_write),.remote_mode(requested_mode),.remote_view_write(view_write),.remote_yaw(requested_yaw),.remote_pitch(requested_pitch),
+ .pose_valid(game_input_valid),.pose_hold(flags[2]),.remote_mode_write(mode_write),.remote_mode(requested_mode),.remote_view_write(view_write),.remote_yaw(requested_yaw),.remote_pitch(requested_pitch),
  .remote_game_write(game_write),.remote_game_action(game_action),.remote_pause(lost_pause),.remote_calibrate(remote_calibrate),
- .mode(mode),.view_yaw_cdeg(view_yaw),.view_pitch_cdeg(view_pitch),.scene_abort(scene_abort),.pause_req(pause_req),.resume_req(resume_req),.restart_req(restart_req),.calibrate(calibrate),.edit_parameter(edit_parameter));
+ .mode(mode),.view_yaw_cdeg(view_yaw),.view_pitch_cdeg(view_pitch),.scene_abort(scene_abort),.pause_req(pause_req),.resume_req(resume_req),.restart_req(restart_req),.calibrate(calibrate_candidate),.edit_parameter(edit_parameter));
  // SW3 edits the selected threshold instead of the view. A validates the final tuple.
  reg signed [31:0] edited;
  always @(posedge clk_sys)begin
@@ -67,7 +75,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
    end
   end
  end
- game_engine #(.CLK_HZ(CLK_HZ)) game(.clk_sys(clk_sys),.rst(rst),.tick(tick),.enabled(mode==1),.input_valid(flags[1]),.game_x(game_x),.game_y(game_y),
+ game_engine #(.CLK_HZ(CLK_HZ)) game(.clk_sys(clk_sys),.rst(rst),.tick(tick),.enabled(mode==1),.input_valid(game_input_valid),.game_x(control_x),.game_y(control_y),
  .pause_req(pause_req),.resume_req(resume_req),.restart_req(restart_req),.scene_update(scene_update),.scene_ball_x(ball_x),.scene_ball_y(ball_y),.scene_level(level),
  .scene_state(scene_state),.scene_time_ms(scene_time),.scene_collisions(collisions),.result_valid(result_valid),.result_id(result_id));
  wire [9:0] x,y;wire de,hs,vs,vblank_start;
@@ -81,7 +89,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  reg frame_start;
  // One-cycle launch pulse; do not relaunch during the render_done-to-pending handoff.
  always @(posedge clk_sys)if(rst)frame_start<=0;else frame_start<=!frame_start && !renderer_busy && !core_done && !swap_pending && !render_done && !scene_abort;
- scene_renderer #(.SOLID(1)) renderer(.clk_sys(clk_sys),.rst(rst),.frame_start(frame_start),.scene_abort(scene_abort),.mode(mode),.roll(roll),.pitch(pitch),
+ scene_renderer #(.SOLID(1)) renderer(.clk_sys(clk_sys),.rst(rst),.frame_start(frame_start),.scene_abort(scene_abort),.mode(mode),.roll(display_roll),.pitch(display_pitch),
  .view_yaw_cdeg(view_yaw),.view_pitch_cdeg(view_pitch),.scene_ball_x(ball_x),.scene_ball_y(ball_y),.busy(core_busy),.render_done(core_done),
  .pix_valid(wr_valid),.pix_ready(wr_ready),.pix_addr(wr_addr),.pix_color(wr_data));
  page_swap pages(.clk_sys(clk_sys),.rst_sys(rst),.render_done_sys(render_done),.back_page_sys(back_page),.swap_pending_sys(swap_pending),.swap_done_sys(swap_done),.swap_count_sys(swaps),
@@ -114,14 +122,14 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
   .rmii_crs_dv(ETH_CRSDV),.rmii_rxerr(ETH_RXERR),.rmii_rxd(ETH_RXD),.rmii_tx_en(ETH_TXEN),.rmii_txd(ETH_TXD),
   .clk_pix(clk_pix),.rst_pix(rst_pix),.pixel_de(out_de),.pixel_x(preview_x),.pixel_y(preview_y),.pixel_rgb({VGA_R,VGA_G,VGA_B}),
   .peer_active(ethernet_peer),.dropped_lines(ethernet_dropped_lines),.sent_lines(ethernet_sent_lines));
- wire rx_valid,rx_ready,tx_valid,tx_ready,link_error;wire [7:0] rx_byte,tx_byte;wire ble_tx;
+ wire rx_valid,rx_ready,tx_valid,tx_ready,link_error,ble_rx_pause;wire [7:0] rx_byte,tx_byte;wire ble_tx;
  wire [31:0] overflows,protocol_errors,dropped_results,dropped_events;wire online;
  (* ASYNC_REG="TRUE" *) reg [1:0] rts_sync;
  always @(posedge clk_sys)if(rst)rts_sync<=0;else rts_sync<={rts_sync[0],BLE_RTS_N};
- ble_link link(.clk_sys(clk_sys),.rst(rst||sw[15]),.rxd(BLE_RXD),.tx_allowed(!sw[14]||!rts_sync[1]),.txd(ble_tx),
- .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_byte(rx_byte),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_byte(tx_byte),.link_error(link_error),.overflow_count(overflows));
+ ble_link link(.clk_sys(clk_sys),.rst(rst||sw[15]),.rxd(BLE_RXD),.tx_allowed(!rts_sync[1]),.txd(ble_tx),
+ .rx_valid(rx_valid),.rx_ready(rx_ready),.rx_byte(rx_byte),.rx_pause(ble_rx_pause),.tx_valid(tx_valid),.tx_ready(tx_ready),.tx_byte(tx_byte),.link_error(link_error),.overflow_count(overflows));
  // SW15 is a raw USB-UART console for RN4871 setup; business parser is reset there.
- assign BLE_TXD=sw[15]?UART_TXD_IN:ble_tx;assign UART_RXD_OUT=sw[15]?BLE_RXD:preview_txd;assign BLE_CTS_N=1'b0;
+ assign BLE_TXD=sw[15]?UART_TXD_IN:ble_tx;assign UART_RXD_OUT=sw[15]?BLE_RXD:preview_txd;assign BLE_CTS_N=sw[15]?1'b0:ble_rx_pause;
  assign BLE_RESET_N=!rst;assign BLE_CONFIG_N=1'b1;
  wire req_valid,req_ready,rsp_valid,rsp_ready;wire [7:0] req_type,req_seq,req_len,rsp_type,rsp_seq,rsp_len;wire [383:0] req_payload,rsp_payload;
  ble_protocol protocol(.clk_sys(clk_sys),.rst(rst||sw[15]),.ms_tick(ms_tick),.link_error(link_error),.rx_valid(rx_valid),.rx_ready(rx_ready),.rx_byte(rx_byte),
@@ -132,6 +140,7 @@ module system_top #(parameter integer CLK_HZ=100000000,DEBOUNCE=1000000)(
  .req_valid(req_valid),.req_ready(req_ready),.req_type(req_type),.req_seq(req_seq),.req_len(req_len),.req_payload(req_payload),.rsp_valid(rsp_valid),.rsp_ready(rsp_ready),.rsp_type(rsp_type),.rsp_seq(rsp_seq),.rsp_len(rsp_len),.rsp_payload(rsp_payload),
  .online(online),.lost_remote_pause(lost_pause),.mode_write(mode_write),.requested_mode(requested_mode),.view_write(view_write),.requested_yaw(requested_yaw),.requested_pitch(requested_pitch),
  .game_write(game_write),.game_action(game_action),.calibrate(remote_calibrate),.cfg_write(remote_cfg_write),.cfg_temp_high(remote_th),.cfg_temp_clear(remote_tc),.cfg_rh_high(remote_rh),.cfg_rh_clear(remote_rc),
+ .phone_active(phone_active),.phone_valid(phone_valid),.phone_x(phone_x),.phone_y(phone_y),
  .cfg_accepted(cfg_accepted),.cfg_rejected(cfg_rejected),.dropped_results(dropped_results),.dropped_events(dropped_events));
  wire [31:0] digits;wire [7:0] decimal_points;
  display_status numeric_status(.clk_sys(clk_sys),.rst(rst),.ms_tick(ms_tick),.ms(ms),.scene_time_ms(scene_time),.mode(mode),.edit_parameter(edit_parameter),.edit_mode(sw[3]),.flags(flags),

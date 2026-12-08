@@ -2,6 +2,7 @@
 module ble_link #(parameter integer CLKS_PER_BIT=868)(
  input wire clk_sys,rst,rxd,input wire tx_allowed,
  output wire txd,output wire rx_valid,input wire rx_ready,output wire [7:0] rx_byte,
+ output wire rx_pause,
  input wire tx_valid,output wire tx_ready,input wire [7:0] tx_byte,
  output reg link_error,output reg [31:0] overflow_count
 );
@@ -13,6 +14,8 @@ module ble_link #(parameter integer CLKS_PER_BIT=868)(
  wire pop=rx_valid && rx_ready;
  wire push=received && (count<128 || pop);
  assign rx_valid=count!=0;assign rx_byte=fifo[head];assign tx_ready=!tx_busy && !tx_start && tx_allowed;
+ // Leave room for a full maximum-size packet plus in-flight UART bytes.
+ assign rx_pause=count>=64;
  always @(posedge clk_sys)begin
   if(rst)begin head<=0;tail<=0;count<=0;tx_start<=0;tx_data<=0;link_error<=0;overflow_count<=0;end
   else begin

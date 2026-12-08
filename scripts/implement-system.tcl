@@ -4,7 +4,9 @@ place_design
 report_timing -max_paths 8 -file $out/place_paths.rpt
 phys_opt_design -directive AggressiveExplore
 route_design
-phys_opt_design -directive AggressiveExplore
+# Sign off routing before bitstream generation. Keep pre-route optimization;
+# do not mutate a completed route after its timing/route checks.
+report_route_status -file $out/route_status.rpt
 report_timing_summary -check_timing_verbose -file $out/timing.rpt
 report_utilization -hierarchical -file $out/utilization.rpt
 report_drc -file $out/drc.rpt
